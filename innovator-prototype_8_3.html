@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InnovatePlatform — Open Innovation Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand-primary: #004990;
+  --brand-primary-hover: #003d7a;
+  --brand-primary-active: #002e5e;
+  --brand-primary-subtle: #e4f0fb;
+  --brand-secondary: #118acb;
+  --brand-secondary-hover: #0d72a8;
+  --brand-secondary-subtle: #e4f3fb;
+  --text-primary: #0d1b2a;
+  --text-secondary: #374355;
+  --text-tertiary: #6b7a91;
+  --text-body: #637381;
+  --text-on-dark: #ffffff;
+  --text-link: #004990;
+  --surface-page: #f5f7fa;
+  --surface-card: #ffffff;
+  --border-default: #cad1db;
+  --border-focus: #004990;
+  --success-50: #daf8e6;
+  --success-500: #22ad5c;
+  --warning-50: #fffbeb;
+  --warning-700: #f59e0b;
+  --danger-25: #fef3f3;
+  --danger-50: #feebeb;
+  --danger-500: #f23030;
+  --danger-700: #e10e0e;
+  --dark-900: #0d1b2a;
+  --dark-800: #1e2c3e;
+  --dark-700: #374355;
+  --grey-50: #f5f7fa;
+  --grey-100: #e4e8ef;
+  --grey-200: #cad1db;
+  --sidebar-w: 248px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{font-family:'DM Sans',sans-serif;background:var(--surface-page);color:var(--text-primary);font-size:14px;line-height:1.5;}
+
+/* ── Screen system ── */
+.screen{display:none;}
+.screen.active{display:flex;min-height:100vh;flex-direction:row;}
+.screen.active.full-col{flex-direction:column;}
+.screen.active{animation:fadeUp .22s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);
+  background:var(--dark-800);color:#fff;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;
+}
+.sidebar-logo{padding:18px 20px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.sidebar-close{display:none;position:absolute;top:14px;right:14px;width:30px;height:30px;border:none;background:rgba(255,255,255,.1);border-radius:6px;cursor:pointer;color:#fff;font-size:14px;align-items:center;justify-content:center;}
+@media(max-width:640px){.sidebar-close{display:flex;}}
+.logo-mark{width:30px;height:30px;background:var(--brand-primary);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;flex-shrink:0;}
+.logo-text{font-size:12px;font-weight:600;color:#fff;line-height:1.2;}
+.logo-sub{font-size:12px;color:rgba(255,255,255,.4);}
+.sidebar-label{padding:12px 20px 4px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:8px 20px;font-size:13px;color:rgba(255,255,255,.6);cursor:pointer;border-left:3px solid transparent;transition:all .14s;}
+.sidebar-item:hover{color:#fff;background:rgba(255,255,255,.05);}
+.sidebar-item.active{color:#fff;background:rgba(255,255,255,.08);border-left-color:var(--brand-secondary);}
+.step-dot{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;color:rgba(255,255,255,.5);}
+.step-dot.done{background:var(--success-500);color:#fff;}
+.step-dot.current{background:var(--brand-secondary);color:#fff;}
+.sidebar-sub{padding:4px 20px 4px 52px;font-size:12px;color:rgba(255,255,255,.38);cursor:pointer;display:flex;align-items:center;gap:8px;transition:color .12s;}
+.sidebar-sub:hover{color:rgba(255,255,255,.7);}
+.sidebar-sub.done-sub{color:rgba(255,255,255,.5);}
+.sidebar-sub.active-sub{color:rgba(255,255,255,.9);}
+.sidebar-progress{margin-top:auto;padding:14px 20px;border-top:1px solid rgba(255,255,255,.08);}
+.prog-bar-bg{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-top:6px;}
+.prog-bar-fill{height:100%;background:var(--brand-secondary);border-radius:2px;transition:width .4s;}
+.sidebar-footer{padding:14px 20px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:var(--brand-primary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;}
+
+/* ── Org Switcher ── */
+.org-switcher-wrap{position:relative;margin:10px 12px 0;}
+.org-switcher{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;user-select:none;transition:background .14s;}
+.org-switcher:hover{background:rgba(255,255,255,.1);}
+.org-avatar{width:26px;height:26px;border-radius:5px;background:var(--brand-primary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.org-name{font-size:12px;font-weight:500;color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.org-hint{font-size:12px;color:rgba(255,255,255,.4);}
+.org-dropdown{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--dark-700);border:1px solid rgba(255,255,255,.12);border-radius:8px;z-index:500;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4);overflow:hidden;}
+.org-dropdown.open{display:block;}
+.org-dropdown-item{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;transition:background .1s;}
+.org-dropdown-item:hover{background:rgba(255,255,255,.07);}
+.org-dropdown-item.active-org{background:rgba(255,255,255,.1);}
+.org-dropdown-name{font-size:12px;font-weight:500;color:#fff;}
+.org-dropdown-meta{font-size:12px;color:rgba(255,255,255,.4);}
+.org-check{margin-left:auto;color:var(--brand-secondary);font-size:12px;}
+.org-divider{height:1px;background:rgba(255,255,255,.08);margin:3px 0;}
+.org-action{padding:8px 12px;font-size:12px;color:rgba(255,255,255,.45);cursor:pointer;}
+.org-action:hover{color:rgba(255,255,255,.75);}
+.org-env-badge{font-size:12px;padding:1px 6px;border-radius:10px;font-weight:600;}
+.env-prod{background:rgba(34,173,92,.2);color:#22ad5c;}
+.env-staging{background:rgba(245,158,11,.18);color:#f59e0b;}
+.env-sandbox{background:rgba(100,116,139,.2);color:#94a3b8;}
+
+/* ── Main area ── */
+.main{flex:1;display:flex;flex-direction:column;min-height:100vh;min-width:0;}
+
+/* ── Topbar ── */
+.topbar{background:#fff;border-bottom:1px solid var(--border-default);padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:100;}
+.breadcrumb{display:flex;align-items:center;gap:0;}
+.bc-step{display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;}
+.bc-step.done{color:var(--success-500);}
+.bc-step.active{background:var(--brand-primary-subtle);color:var(--brand-primary);font-weight:600;}
+.bc-step.pending{color:var(--text-tertiary);}
+.bc-sep{color:var(--border-default);padding:0 4px;font-size:12px;}
+.bc-check{font-size:13px;font-weight:700;}
+.bc-step.done .bc-check{color:var(--success-500);}
+.bc-sep{color:var(--border-default);padding:0 2px;}
+.autosave{font-size:12px;color:var(--text-tertiary);display:flex;align-items:center;gap:5px;}
+
+/* ── Content ── */
+.content{flex:1;padding:28px 28px 0;overflow-y:auto;}
+.content-inner{max-width:980px;margin:0 auto;width:100%;padding-bottom:80px;}
+
+/* ── Footer nav ── */
+.footer-nav{background:#fff;border-top:1px solid var(--border-default);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;bottom:0;z-index:50;gap:8px;}
+
+/* ── Sub-step progress bar ── */
+.substep-row{display:flex;align-items:center;margin-bottom:28px;}
+.substep-item{display:flex;flex-direction:column;align-items:center;}
+.substep-circle{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid var(--border-default);color:var(--text-tertiary);background:#fff;transition:all .2s;flex-shrink:0;}
+.substep-circle.done{background:var(--success-500);border-color:var(--success-500);color:#fff;}
+.substep-circle.done::after{content:'✓';font-size:12px;}
+.substep-circle.active{background:var(--brand-primary);border-color:var(--brand-primary);color:#fff;}
+.substep-circle.active::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff;display:block;}
+.substep-circle.error{background:var(--danger-500);border-color:var(--danger-500);color:#fff;}
+.substep-circle.error::after{content:'!';font-size:12px;}
+.substep-circle.pending{background:#fff;border-color:var(--border-default);}
+.substep-circle.pending::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--border-default);display:block;}
+.substep-circle.visited{background:#fff;border-color:var(--border-default);border-width:2px;}
+.substep-circle.visited::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--text-tertiary);display:block;}
+.substep-circle.partial{background:var(--warning-50);border-color:var(--warning-700);}
+.substep-circle.partial::after{content:'~';font-size:12px;color:var(--warning-700);}
+
+/* ── Review error groups ── */
+.review-error-group{border:1px solid var(--border-default);border-radius:8px;overflow:hidden;margin-bottom:10px;}
+.review-error-group-header{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--danger-50);cursor:pointer;transition:background .12s;}
+.review-error-group-header:hover{background:#ffd9d9;}
+.review-err-dot{width:20px;height:20px;border-radius:50%;background:var(--danger-500);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.review-error-field{padding:10px 14px;border-top:1px solid var(--border-default);background:#fff;}
+.review-error-field:last-child{border-radius:0 0 8px 8px;}
+.substep-label{font-size:12px;color:var(--text-tertiary);margin-top:4px;font-weight:500;white-space:nowrap;}
+.substep-label.active{color:var(--brand-primary);font-weight:600;}
+.substep-label.error{color:var(--danger-500);font-weight:600;}
+.substep-line{flex:1;height:2px;background:var(--border-default);margin:0 4px;margin-bottom:18px;}
+.substep-line.done{background:var(--success-500);}
+
+/* ── Cards ── */
+.card{background:#fff;border:1px solid var(--border-default);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.card-title{font-size:13px;font-weight:600;color:var(--text-primary);}
+.card-subtitle{font-size:12px;color:var(--text-tertiary);margin-top:1px;}
+.card-body{padding:18px;}
+
+/* ── Section status ── */
+.sec-status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap;}
+.sec-status.complete{background:var(--success-50);color:#15803d;}
+.sec-status.partial{background:var(--warning-50);color:#92400e;}
+.sec-status.empty{background:var(--grey-100);color:var(--text-tertiary);}
+
+/* ── Form ── */
+.field{margin-bottom:16px;}
+.field:last-child{margin-bottom:0;}
+.field-label{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:5px;}
+.req{color:var(--danger-500);}
+.input{width:100%;height:40px;padding:0 12px;border:1.5px solid var(--border-default);border-radius:7px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text-primary);background:#fff;outline:none;transition:border-color .14s,box-shadow .14s;}
+.input:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(0,73,144,.08);}
+.input.filled{border-color:var(--success-500);}
+.input.error{border-color:var(--danger-500);background:var(--danger-25);}
+.input-wrap{position:relative;}
+.input-wrap .input{padding-right:36px;}
+.input-icon{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;pointer-events:none;}
+.select{width:100%;height:40px;padding:0 34px 0 12px;border:1.5px solid var(--border-default);border-radius:7px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text-primary);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a91' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;outline:none;transition:border-color .14s;}
+.select:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(0,73,144,.08);}
+.select.filled{border-color:var(--success-500);}
+.textarea{width:100%;padding:11px 12px;border:1.5px solid var(--border-default);border-radius:7px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text-primary);background:#fff;resize:vertical;outline:none;min-height:90px;transition:border-color .14s;}
+.textarea:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(0,73,144,.08);}
+.field-hint{font-size:12px;color:var(--text-tertiary);margin-top:4px;}
+.field-error{font-size:12px;color:var(--danger-500);margin-top:4px;display:flex;align-items:center;gap:4px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+
+/* ── Checkbox ── */
+.check-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;}
+.check-box{width:17px;height:17px;min-width:17px;border:1.5px solid var(--border-default);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:all .14s;}
+.check-box.on{background:var(--brand-primary);border-color:var(--brand-primary);}
+.check-box.on::after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:none;border-right:none;transform:rotate(-45deg) translateY(-1px);display:block;}
+.check-label{font-size:13px;color:var(--text-primary);line-height:1.5;}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 18px;border-radius:7px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;transition:all .14s;text-decoration:none;white-space:nowrap;flex-shrink:0;}
+.btn-primary{background:var(--brand-primary);color:#fff;}
+.btn-primary:hover{background:var(--brand-primary-hover);}
+.btn-primary:disabled{background:var(--grey-200);color:var(--text-tertiary);cursor:not-allowed;}
+.btn-secondary{background:#fff;color:var(--brand-primary);border:1.5px solid var(--brand-primary);}
+.btn-secondary:hover{background:var(--brand-primary-subtle);}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1.5px solid var(--border-default);}
+.btn-ghost:hover{background:var(--surface-page);}
+.btn-success{background:var(--success-500);color:#fff;}
+.btn-success:hover{background:#1a9650;}
+.btn-sm{height:30px;padding:0 12px;font-size:12px;}
+.btn-lg{height:44px;padding:0 24px;font-size:14px;}
+.btn-icon{width:38px;padding:0;border-radius:7px;}
+.btn-icon.btn-sm{width:30px;}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:.02em;white-space:nowrap;}
+.badge-blue{background:var(--brand-primary-subtle);color:var(--brand-primary);}
+.badge-cyan{background:var(--brand-secondary-subtle);color:var(--brand-secondary-hover);}
+.badge-green{background:var(--success-50);color:#15803d;}
+.badge-yellow{background:var(--warning-50);color:#92400e;}
+.badge-red{background:var(--danger-50);color:var(--danger-700);}
+.badge-grey{background:var(--grey-100);color:var(--text-tertiary);}
+.badge-dark{background:var(--dark-700);color:#fff;}
+
+/* ── Alerts ── */
+.alert{padding:12px 16px;border-radius:8px;display:flex;align-items:flex-start;gap:10px;font-size:13px;margin-bottom:16px;}
+.alert-warning{background:var(--warning-50);border:1px solid #fde68a;color:#92400e;}
+.alert-danger{background:var(--danger-50);border:1px solid #fca5a5;color:var(--danger-700);}
+.alert-success{background:var(--success-50);border:1px solid #86efac;color:#15803d;}
+.alert-info{background:var(--brand-primary-subtle);border:1px solid #93c5fd;color:var(--brand-primary);}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+
+/* ── Tags ── */
+.tag-chip{display:inline-flex;align-items:center;padding:4px 11px;border:1.5px solid var(--border-default);border-radius:20px;font-size:12px;cursor:pointer;transition:all .13s;color:var(--text-secondary);background:#fff;}
+.tag-chip:hover{border-color:var(--brand-primary);color:var(--brand-primary);background:var(--brand-primary-subtle);}
+.tag-chip.selected{background:var(--brand-primary);border-color:var(--brand-primary);color:#fff;}
+.tag-section{overflow:hidden;transition:max-height .35s ease;}
+.tag-section.collapsed{max-height:76px;}
+
+/* ── File upload ── */
+.upload-zone{border:2px dashed var(--border-default);border-radius:8px;padding:28px;text-align:center;cursor:pointer;transition:all .14s;background:#fff;}
+.upload-zone:hover{border-color:var(--brand-primary);background:var(--brand-primary-subtle);}
+.file-attached{background:var(--success-50);border:1.5px solid #86efac;border-radius:8px;padding:11px 14px;display:flex;align-items:center;gap:12px;}
+
+/* ── Rich text editor ── */
+.rte-toolbar{display:flex;align-items:center;gap:3px;padding:7px 10px;border-bottom:1px solid var(--border-default);background:var(--grey-50);flex-wrap:wrap;}
+.rte-btn{width:27px;height:27px;border:none;border-radius:4px;background:transparent;cursor:pointer;font-size:12px;font-weight:600;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;transition:background .1s;}
+.rte-btn:hover{background:var(--border-default);}
+.rte-btn.on{background:var(--brand-primary-subtle);color:var(--brand-primary);}
+.rte-sep{width:1px;height:18px;background:var(--border-default);margin:0 3px;}
+.rte-body{min-height:180px;padding:14px;outline:none;font-size:14px;color:var(--text-primary);line-height:1.7;}
+.rte-body h2{font-size:16px;font-weight:600;margin:12px 0 6px;}
+.rte-body h3{font-size:14px;font-weight:600;margin:10px 0 5px;}
+.rte-body ul,.rte-body ol{margin:6px 0 6px 18px;}
+.rte-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px 12px;border-top:1px solid var(--border-default);background:var(--grey-50);font-size:12px;color:var(--text-tertiary);}
+
+/* ── Budget tool ── */
+.budget-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border-default);}
+.budget-row:last-child{border-bottom:none;}
+.budget-label{width:148px;min-width:148px;font-size:13px;font-weight:500;}
+.budget-inp-wrap{flex:1;position:relative;}
+.budget-inp-wrap .curr{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--text-tertiary);pointer-events:none;}
+.budget-inp{width:100%;height:36px;padding:0 10px 0 24px;border:1.5px solid var(--border-default);border-radius:6px;font-size:13px;font-family:'DM Mono',monospace;color:var(--text-primary);background:#fff;outline:none;}
+.budget-inp:focus{border-color:var(--border-focus);}
+.budget-bar-wrap{width:72px;height:5px;background:var(--grey-100);border-radius:3px;overflow:hidden;}
+.budget-bar-fill{height:100%;border-radius:3px;background:var(--brand-secondary);transition:width .3s;}
+.budget-pct{width:36px;text-align:right;font-size:12px;color:var(--text-tertiary);font-family:'DM Mono',monospace;}
+
+/* ── Quad chart ── */
+.quad-grid{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--border-default);border-radius:8px;overflow:hidden;}
+.quad-cell{padding:13px 15px;min-height:86px;}
+.quad-cell:nth-child(1){border-right:1px solid var(--border-default);border-bottom:1px solid var(--border-default);}
+.quad-cell:nth-child(2){border-bottom:1px solid var(--border-default);}
+.quad-cell:nth-child(3){border-right:1px solid var(--border-default);}
+.quad-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-primary);margin-bottom:5px;}
+.quad-text{font-size:12px;color:var(--text-primary);line-height:1.5;}
+
+/* ── Challenge cards (landing) ── */
+.ch-card{background:#fff;border:1.5px solid var(--border-default);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .15s;}
+.ch-card:hover{border-color:var(--brand-primary);box-shadow:0 4px 20px rgba(0,73,144,.1);transform:translateY(-2px);}
+.ch-card.selected{border-color:var(--brand-primary);box-shadow:0 0 0 3px rgba(0,73,144,.1);}
+.ch-img{width:100%;height:160px;object-fit:cover;background:linear-gradient(135deg,#1e2c3e,#004990);display:flex;align-items:center;justify-content:center;font-size:48px;}
+.ch-img img{width:100%;height:100%;object-fit:cover;}
+
+/* ── Application cards (dashboard) ── */
+.app-card{background:#fff;border:1.5px solid var(--border-default);border-radius:10px;overflow:hidden;margin-bottom:14px;transition:box-shadow .14s;}
+.app-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.07);}
+
+/* ── Timeline ── */
+.tl{display:flex;align-items:center;}
+.tl-step{display:flex;flex-direction:column;align-items:center;min-width:60px;}
+.tl-circle{width:22px;height:22px;border-radius:50%;border:2px solid var(--border-default);background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text-tertiary);}
+.tl-circle.done{background:var(--brand-primary);border-color:var(--brand-primary);color:#fff;}
+.tl-circle.active{background:var(--brand-secondary);border-color:var(--brand-secondary);color:#fff;}
+.tl-label{font-size:12px;color:var(--text-tertiary);margin-top:3px;}
+.tl-label.active{color:var(--brand-secondary);font-weight:600;}
+.tl-line{flex:1;height:2px;background:var(--border-default);margin-bottom:17px;}
+.tl-line.done{background:var(--brand-primary);}
+
+/* ── Stats ── */
+.stat-card{background:#fff;border:1px solid var(--border-default);border-radius:10px;padding:18px;}
+.stat-label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:5px;}
+.stat-val{font-size:26px;font-weight:600;color:var(--text-primary);line-height:1;}
+.stat-sub{font-size:12px;color:var(--text-tertiary);margin-top:5px;display:flex;align-items:center;gap:4px;}
+.stat-dot{width:6px;height:6px;border-radius:50%;}
+
+/* ── Eval bars ── */
+.eval-row{margin-bottom:9px;}
+.eval-label{font-size:12px;font-weight:500;color:var(--text-tertiary);margin-bottom:3px;display:flex;justify-content:space-between;}
+.eval-bg{height:5px;background:var(--grey-100);border-radius:3px;overflow:hidden;}
+.eval-fill{height:100%;border-radius:3px;background:var(--brand-primary);}
+
+/* ── Readiness list ── */
+.ready-row{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:6px;font-size:13px;margin-bottom:3px;}
+.ready-row.ok{background:var(--success-50);color:#15803d;}
+.ready-row.warn{background:var(--warning-50);color:#92400e;}
+.ready-row.fail{background:var(--danger-50);color:var(--danger-700);}
+
+/* ── Summary rows ── */
+.sum-row{display:flex;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border-default);font-size:13px;}
+.sum-row:last-child{border-bottom:none;}
+.sum-key{width:130px;min-width:130px;color:var(--text-tertiary);font-weight:500;}
+.sum-val{flex:1;color:var(--text-primary);font-weight:500;}
+.sum-val.miss{color:var(--danger-500);font-weight:400;}
+
+/* ── Password strength ── */
+.pwd-bars{display:flex;gap:3px;margin-top:5px;}
+.pwd-bar{height:3px;flex:1;border-radius:2px;background:var(--border-default);}
+.pwd-bar.strong{background:var(--success-500);}
+.pwd-bar.medium{background:var(--warning-700);}
+.pwd-bar.weak{background:var(--danger-500);}
+
+/* ── Step context banner ── */
+.step-context-banner{
+  display:flex;align-items:center;gap:14px;
+  padding:10px 16px;
+  background:#fff;
+  border:1px solid var(--border-default);
+  border-left:4px solid var(--brand-primary);
+  border-radius:8px;
+  margin-bottom:20px;
+}
+.scb-title{font-size:14px;font-weight:600;color:var(--text-primary);}
+.scb-sub{font-size:12px;color:var(--text-tertiary);margin-top:1px;}
+.scb-step-counter{margin-left:auto;font-size:12px;color:var(--text-tertiary);white-space:nowrap;font-family:'DM Mono',monospace;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--dark-800);color:#fff;padding:11px 16px;border-radius:8px;font-size:13px;font-weight:500;display:none;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:9999;animation:slideIn .28s ease;}
+.toast.show{display:flex;}
+@keyframes slideIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* ── Help panel ── */
+.help-panel{position:fixed;right:-370px;top:0;width:350px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,.1);z-index:1000;transition:right .28s ease;display:flex;flex-direction:column;}
+.help-panel.open{right:0;}
+.help-header{padding:18px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;}
+.video-thumb{background:var(--dark-800);border-radius:8px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:8px;cursor:pointer;position:relative;overflow:hidden;margin:14px;}
+.play-btn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;color:var(--brand-primary);font-size:16px;}
+.help-guide-item{display:flex;align-items:center;gap:10px;padding:9px;background:var(--grey-50);border-radius:8px;cursor:pointer;transition:background .12s;}
+.help-guide-item:hover{background:var(--grey-100);}
+.guide-icon{width:34px;height:34px;background:var(--brand-primary-subtle);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+
+
+
+/* ── Inline field validation ── */
+.field-req-indicator{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;margin-top:4px;}
+.field-req-indicator.empty{color:var(--text-tertiary);}
+.field-req-indicator.filled{color:var(--success-500);}
+.field-req-indicator.error{color:var(--danger-500);}
+.input.has-error{border-color:var(--danger-500);background:var(--danger-25);}
+.input.has-error:focus{box-shadow:0 0 0 3px rgba(242,48,48,.08);}
+.textarea.has-error{border-color:var(--danger-500);background:var(--danger-25);}
+.validate-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:5px 12px;border-radius:6px;background:var(--brand-primary-subtle);color:var(--brand-primary);border:none;cursor:pointer;transition:background .12s;}
+.validate-btn:hover{background:var(--brand-primary);color:#fff;}
+/* step-error-badge removed */
+.substep-item{position:relative;}
+
+/* ── Exit confirmation modal ── */
+.exit-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:none;align-items:center;justify-content:center;}
+.exit-modal.open{display:flex;}
+.exit-box{background:#fff;border-radius:12px;width:400px;max-width:calc(100vw - 32px);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.exit-box-header{padding:20px 20px 0;display:flex;align-items:flex-start;justify-content:space-between;}
+.exit-box-body{padding:16px 20px 20px;font-size:13px;color:var(--text-body);line-height:1.6;}
+.exit-box-footer{padding:14px 20px;border-top:1px solid var(--border-default);display:flex;justify-content:flex-end;gap:8px;}
+
+/* ── Tutorial overlay ── */
+.tutorial-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:none;align-items:center;justify-content:center;}
+.tutorial-overlay.open{display:flex;}
+.tutorial-box{background:#fff;border-radius:14px;width:540px;max-width:calc(100vw - 32px);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.tutorial-vid{background:var(--dark-800);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;position:relative;}
+.tutorial-big-play{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:24px;color:var(--brand-primary);transition:transform .14s;}
+.tutorial-big-play:hover{transform:scale(1.07);}
+.tutorial-body{padding:22px;}
+.tutorial-steps{display:flex;gap:6px;margin-bottom:18px;}
+.tutorial-step-dot{width:7px;height:7px;border-radius:50%;background:var(--border-default);cursor:pointer;transition:background .14s;}
+.tutorial-step-dot.active{background:var(--brand-primary);}
+
+/* ── Chatbot ── */
+.chatbot-fab{position:fixed;bottom:82px;right:24px;width:46px;height:46px;border-radius:50%;background:var(--brand-primary);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(0,73,144,.35);z-index:200;transition:transform .14s,box-shadow .14s;font-size:18px;border:none;}
+.chatbot-fab:hover{transform:scale(1.07);box-shadow:0 6px 20px rgba(0,73,144,.45);}
+.chatbot-fab.no-footer{bottom:24px;}
+.chatbot-panel{position:fixed;bottom:138px;right:20px;width:340px;background:#fff;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.18);z-index:200;display:none;flex-direction:column;overflow:hidden;height:420px;border:1px solid var(--border-default);}
+.chatbot-panel.open{display:flex;}
+.chatbot-panel.no-footer{bottom:80px;}
+.chat-header{padding:14px 16px;background:var(--brand-primary);color:#fff;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.chat-msg{max-width:86%;padding:9px 13px;border-radius:10px;font-size:13px;line-height:1.5;}
+.chat-msg.bot{background:var(--grey-50);border:1px solid var(--border-default);align-self:flex-start;border-radius:4px 10px 10px 10px;}
+.chat-msg.user{background:var(--brand-primary);color:#fff;align-self:flex-end;border-radius:10px 4px 10px 10px;}
+.chat-input-row{padding:10px 12px;border-top:1px solid var(--border-default);display:flex;gap:8px;flex-shrink:0;}
+.chat-input{flex:1;height:36px;padding:0 12px;border:1.5px solid var(--border-default);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;}
+.chat-input:focus{border-color:var(--border-focus);}
+.chat-suggestions{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px;}
+.chat-sugg{padding:4px 10px;border:1.5px solid var(--brand-primary-subtle);border-radius:20px;font-size:12px;color:var(--brand-primary);cursor:pointer;background:var(--brand-primary-subtle);transition:background .12s;}
+.chat-sugg:hover{background:var(--brand-primary);color:#fff;}
+
+/* ── Detail page ── */
+.detail-hero{height:300px;background:linear-gradient(135deg,#1e2c3e 0%,#004990 100%);position:relative;overflow:hidden;display:flex;align-items:flex-end;}
+.detail-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;}
+
+/* ── Dash nav ── */
+.dash-nav-item{display:flex;align-items:center;justify-content:space-between;padding:8px 20px;font-size:13px;color:rgba(255,255,255,.6);cursor:pointer;border-left:3px solid transparent;transition:all .14s;}
+.dash-nav-item:hover{color:#fff;background:rgba(255,255,255,.05);}
+.dash-nav-item.active{color:#fff;background:rgba(255,255,255,.08);border-left-color:var(--brand-secondary);}
+.dash-nav-badge{background:var(--brand-secondary);color:#fff;font-size:12px;font-weight:600;padding:1px 6px;border-radius:10px;}
+
+/* ══ RESPONSIVE ══════════════════════════════════ */
+
+/* ── Tablet: 900px ── */
+@media(max-width:900px){
+  .sidebar{width:220px;min-width:220px;}
+  :root{--sidebar-w:220px;}
+  .grid-4{grid-template-columns:1fr 1fr;}
+}
+
+/* ── Mobile: 640px ── */
+@media(max-width:640px){
+
+  /* Sidebar → hidden, replaced by drawer */
+  .sidebar{
+    display:flex;
+    position:fixed;left:-280px;top:0;bottom:0;
+    width:280px;min-width:280px;
+    z-index:900;
+    transition:left .28s ease;
+    height:100vh;
+  }
+  .sidebar.open{left:0;}
+  .sidebar-overlay{
+    display:none;position:fixed;inset:0;
+    background:rgba(0,0,0,.45);z-index:899;
+  }
+  .sidebar-overlay.open{display:block;}
+
+  /* Mobile topbar */
+  .topbar{padding:0 14px;height:50px;}
+  .mobile-menu-btn{
+    display:flex!important;align-items:center;justify-content:center;
+    width:36px;height:36px;border:none;background:transparent;
+    cursor:pointer;flex-shrink:0;padding:0;
+  }
+  .mobile-menu-btn svg{display:block;}
+
+  /* Breadcrumb on mobile — show active only */
+  .breadcrumb .bc-step.done span:not(.bc-check){display:none;}
+  .breadcrumb .bc-step.pending{display:none;}
+  .breadcrumb .bc-sep{display:none;}
+  .breadcrumb .bc-step.pending + .bc-sep{display:none;}
+
+  /* Hide autosave text label, keep icon */
+  .autosave-label{display:none;}
+
+  /* Content */
+  .content{padding:14px 14px 0;}
+  .content-inner{padding-bottom:100px;}
+
+  /* Footer nav */
+  .footer-nav{padding:10px 14px;}
+
+  /* Grids → single column */
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}
+
+  /* Substep row — horizontal scroll on mobile */
+  .substep-row{
+    overflow-x:auto;
+    padding-bottom:4px;
+    margin-left:-14px;margin-right:-14px;
+    padding-left:14px;padding-right:14px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    flex-wrap:nowrap;
+    margin-bottom:20px;
+  }
+  .substep-row::-webkit-scrollbar{display:none;}
+  .substep-item{min-width:56px;}
+  .substep-label{font-size:12px;}
+
+  /* Step context banner */
+  .step-context-banner{padding:8px 12px;}
+  .scb-step-counter{display:none;}
+
+  /* Quad grid → stack */
+  .quad-grid{grid-template-columns:1fr;}
+  .quad-cell:nth-child(1){border-right:none;border-bottom:1px solid var(--border-default);}
+  .quad-cell:nth-child(2){border-bottom:1px solid var(--border-default);}
+  .quad-cell:nth-child(3){border-right:none;border-bottom:1px solid var(--border-default);}
+  .quad-cell:nth-child(4){border-bottom:none;}
+
+  /* Challenge cards → stack image */
+  .ch-card-inner{grid-template-columns:1fr!important;}
+  .ch-card-img-row{height:140px;}
+
+  /* App cards → stack image */
+  .app-card-grid{grid-template-columns:1fr!important;}
+  .app-card-img{height:100px;}
+
+  /* Challenge detail grid → stack */
+  .detail-grid{grid-template-columns:1fr!important;}
+  .detail-hero{height:200px;}
+  .detail-hero-content{padding:20px 16px!important;}
+
+  /* Budget rows → stack label above */
+  .budget-row{flex-wrap:wrap;gap:6px;}
+  .budget-label{width:100%!important;min-width:unset!important;font-weight:600;}
+  .budget-bar-wrap{width:48px;}
+
+  /* Summary rows — narrow key column */
+  .sum-key{width:90px!important;min-width:90px!important;font-size:12px;}
+  .sum-val{font-size:12px;}
+
+  /* Review grid → stack */
+  .review-grid{grid-template-columns:1fr!important;}
+
+  /* Exit modal */
+  .exit-box{width:calc(100vw - 24px);}
+
+  /* Tutorial modal */
+  .tutorial-box{border-radius:10px;width:calc(100vw - 24px);}
+
+  /* Chatbot */
+  .chatbot-panel{width:calc(100vw - 16px);right:8px;}
+  .chatbot-fab{bottom:82px;right:14px;}
+
+  /* Org setup grid */
+  .org-setup-grid{grid-template-columns:1fr!important;}
+
+  /* Landing */
+  .landing-hero{padding:48px 20px!important;}
+  .landing-h1{font-size:26px!important;line-height:1.2!important;}
+  .landing-hero h1{font-size:28px!important;}
+  .landing-stats{padding:14px 20px!important;flex-wrap:wrap;gap:0;}
+  .landing-stats > div{padding:10px 14px!important;border-right:none!important;border-bottom:1px solid rgba(255,255,255,.2);width:50%;}
+  .landing-challenges{padding:24px 16px!important;}
+  .landing-cta{padding:24px 16px!important;}
+  .landing-nav{padding:0 16px!important;height:54px!important;}
+  .landing-nav .mobile-hidden{display:none!important;}
+  .detail-nav{padding:0 14px!important;}
+  .detail-inner-grid{padding:20px 16px 40px!important;grid-template-columns:1fr!important;}
+  .content-inner{max-width:100%!important;}
+
+  /* Inline grids that aren't in CSS classes */
+  .detail-inner-grid{grid-template-columns:1fr!important;}
+  .form-sidebar-grid{grid-template-columns:1fr!important;}
+
+  .mobile-hidden{display:none!important;}
+}
+
+/* ── Hide hamburger on desktop ── */
+@media(min-width:641px){
+  .mobile-menu-btn{display:none!important;}
+  .sidebar-overlay{display:none!important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ====================================================
+  SCREEN 0: Landing (Logged-out)
+==================================================== -->
+<div id="s0" class="screen active full-col" style="background:#fff;">
+  <nav class="landing-nav" style="border-bottom:1px solid var(--border-default);padding:0 48px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:10;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="logo-mark">IP</div>
+      <div><div style="font-size:15px;font-weight:600;">InnovatePlatform</div><div style="font-size:12px;color:var(--text-tertiary);">Open Innovation Portal</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:24px;">
+      <span style="font-size:14px;color:var(--text-secondary);cursor:pointer;" class="mobile-hidden">Challenges</span>
+      <span style="font-size:14px;color:var(--text-secondary);cursor:pointer;" class="mobile-hidden">Programme</span>
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('s_login')">Log in</button>
+      <button class="btn btn-primary" onclick="showScreen('s1')">Register Free →</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="landing-hero" style="background:linear-gradient(135deg,var(--dark-800) 0%,var(--brand-primary) 100%);padding:80px 48px;text-align:center;color:#fff;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1200&q=60') center/cover;opacity:.12;"></div>
+    <div style="max-width:760px;margin:0 auto;position:relative;">
+      <div class="badge badge-cyan" style="margin-bottom:18px;">Spring 2026 Challenges Now Open</div>
+      <h1 class="landing-h1" style="font-size:42px;font-weight:600;line-height:1.15;margin:0 0 18px;">Find Your Challenge.<br>Build Your Solution.</h1>
+      <p style="font-size:16px;opacity:.8;line-height:1.7;margin:0 0 32px;">Browse open innovation challenges across defence, sustainability, health, and mobility. Apply as a startup and get access to funding, mentorship, and accelerator programmes.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-lg" style="background:#fff;color:var(--brand-primary);" onclick="document.getElementById('challenges-section').scrollIntoView({behavior:'smooth'})">Browse Open Challenges ↓</button>
+        <button class="btn btn-lg" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4);" onclick="showScreen('s1')">Register as Innovator →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="landing-stats" style="background:var(--brand-primary);padding:18px 48px;display:flex;gap:0;justify-content:center;flex-wrap:wrap;">
+    <div style="text-align:center;padding:0 28px;border-right:1px solid rgba(255,255,255,.2);"><div style="font-size:22px;font-weight:600;color:#fff;">4</div><div style="font-size:12px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;">Open Challenges</div></div>
+    <div style="text-align:center;padding:0 28px;border-right:1px solid rgba(255,255,255,.2);"><div style="font-size:22px;font-weight:600;color:#fff;">€2.4M</div><div style="font-size:12px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;">Total Investment Fund</div></div>
+    <div style="text-align:center;padding:0 28px;border-right:1px solid rgba(255,255,255,.2);"><div style="font-size:22px;font-weight:600;color:#fff;">211</div><div style="font-size:12px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;">Applications</div></div>
+    <div style="text-align:center;padding:0 28px;"><div style="font-size:22px;font-weight:600;color:#fff;">18</div><div style="font-size:12px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;">Countries</div></div>
+  </div>
+
+  <!-- Challenges grid -->
+  <div id="challenges-section" class="landing-challenges" style="padding:48px;max-width:1200px;width:100%;margin:0 auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+      <div><div style="font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:3px;">Open Challenges · Spring 2026</div><h2 style="font-size:22px;font-weight:600;margin:0;">Apply to an Innovation Challenge</h2></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm" style="background:var(--brand-primary-subtle);color:var(--brand-primary);border:none;">All</button>
+        <button class="btn btn-ghost btn-sm">Sustainability</button>
+        <button class="btn btn-ghost btn-sm">Mobility</button>
+        <button class="btn btn-ghost btn-sm">Health</button>
+        <button class="btn btn-ghost btn-sm">Defence</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;">
+      <!-- Challenge 1 -->
+      <div class="ch-card" onclick="showScreen('s_detail')" style="border-top:3px solid var(--success-500);">
+        <div class="ch-img"><img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=600&q=70" alt="GreenTech"></div>
+        <div style="padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><span class="badge badge-yellow">⏰ Closing Soon</span><span class="badge badge-green">Open</span></div>
+          <h3 style="font-size:15px;font-weight:600;margin:0 0 6px;">GreenTech Innovation Challenge</h3>
+          <p style="font-size:12px;color:var(--text-body);margin:0 0 12px;line-height:1.6;">Technology solutions reducing carbon emissions and supporting the circular economy.</p>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;"><span class="badge badge-green">Sustainability</span><span class="badge badge-green">Clean Energy</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin-bottom:12px;">
+            <div><span style="color:var(--text-tertiary);">Deadline</span><br><strong>Mar 31, 2026</strong></div>
+            <div><span style="color:var(--text-tertiary);">Investment Fund</span><br><strong style="color:var(--brand-primary);">€600,000</strong></div>
+            <div><span style="color:var(--text-tertiary);">TRL</span><br><strong>TRL 3–7</strong></div>
+            <div><span style="color:var(--text-tertiary);">Applicants</span><br><strong>78% filled</strong></div>
+          </div>
+          <div style="height:3px;background:var(--border-default);border-radius:2px;overflow:hidden;margin-bottom:12px;"><div style="height:100%;width:78%;background:var(--warning-700);border-radius:2px;"></div></div>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showScreen('s_detail')" style="flex:1;">View &amp; Apply →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Challenge 2 -->
+      <div class="ch-card" onclick="showScreen('s_detail')">
+        <div class="ch-img"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=70" alt="Smart Mobility"></div>
+        <div style="padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><span class="badge badge-green">🟢 Open</span></div>
+          <h3 style="font-size:15px;font-weight:600;margin:0 0 6px;">Smart Mobility 2026</h3>
+          <p style="font-size:12px;color:var(--text-body);margin:0 0 12px;line-height:1.6;">Innovative solutions for urban transport — EVs, multimodal transit, last-mile connectivity.</p>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;"><span class="badge badge-blue">Transport</span><span class="badge badge-blue">EVs</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin-bottom:12px;">
+            <div><span style="color:var(--text-tertiary);">Deadline</span><br><strong>Mar 31, 2026</strong></div>
+            <div><span style="color:var(--text-tertiary);">Investment Fund</span><br><strong style="color:var(--brand-primary);">€750,000</strong></div>
+          </div>
+          <div style="height:3px;background:var(--border-default);border-radius:2px;overflow:hidden;margin-bottom:12px;"><div style="height:100%;width:46%;background:var(--brand-secondary);border-radius:2px;"></div></div>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showScreen('s_detail')" style="flex:1;">View &amp; Apply →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Challenge 3 -->
+      <div class="ch-card" onclick="showScreen('s_detail')">
+        <div class="ch-img"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&q=70" alt="HealthTech"></div>
+        <div style="padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><span class="badge badge-green">🟢 Open</span></div>
+          <h3 style="font-size:15px;font-weight:600;margin:0 0 6px;">HealthTech Accelerator 2026</h3>
+          <p style="font-size:12px;color:var(--text-body);margin:0 0 12px;line-height:1.6;">Digital health innovations in patient monitoring, diagnostics, and healthcare access.</p>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;"><span class="badge badge-red">Health</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin-bottom:12px;">
+            <div><span style="color:var(--text-tertiary);">Deadline</span><br><strong>Apr 15, 2026</strong></div>
+            <div><span style="color:var(--text-tertiary);">Investment Fund</span><br><strong style="color:var(--brand-primary);">€500,000</strong></div>
+          </div>
+          <div style="height:3px;background:var(--border-default);border-radius:2px;overflow:hidden;margin-bottom:12px;"><div style="height:100%;width:32%;background:var(--brand-secondary);border-radius:2px;"></div></div>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showScreen('s_detail')" style="flex:1;">View &amp; Apply →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Challenge 4 -->
+      <div class="ch-card" onclick="showScreen('s_detail')">
+        <div class="ch-img"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&q=70" alt="AI Defence"></div>
+        <div style="padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><span class="badge badge-green">🟢 Open</span></div>
+          <h3 style="font-size:15px;font-weight:600;margin:0 0 6px;">AI for Defence Innovation</h3>
+          <p style="font-size:12px;color:var(--text-body);margin:0 0 12px;line-height:1.6;">Dual-use AI and sensor technologies for situational awareness and logistics optimisation.</p>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;"><span class="badge badge-dark">Defence</span><span class="badge badge-blue">AI</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin-bottom:12px;">
+            <div><span style="color:var(--text-tertiary);">Deadline</span><br><strong>May 1, 2026</strong></div>
+            <div><span style="color:var(--text-tertiary);">Investment Fund</span><br><strong style="color:var(--brand-primary);">€550,000</strong></div>
+          </div>
+          <div style="height:3px;background:var(--border-default);border-radius:2px;overflow:hidden;margin-bottom:12px;"><div style="height:100%;width:18%;background:var(--brand-secondary);border-radius:2px;"></div></div>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showScreen('s_detail')" style="flex:1;">View &amp; Apply →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="landing-cta" style="background:var(--dark-800);border-radius:12px;padding:36px;text-align:center;color:#fff;margin-top:40px;">
+      <h3 style="font-size:20px;font-weight:600;margin:0 0 8px;">Ready to apply?</h3>
+      <p style="font-size:13px;color:rgba(255,255,255,.6);margin:0 0 20px;">Registration takes 5 minutes. Your draft is saved automatically as you go.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-lg" style="background:var(--brand-secondary);color:#fff;" onclick="showScreen('s1')">Create Your Account →</button>
+        <button class="btn btn-lg" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.3);" onclick="showScreen('s_login')">Log In</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN: Challenge Detail Page
+==================================================== -->
+<div id="s_detail" class="screen full-col" style="background:#fff;">
+  <nav class="detail-nav" style="border-bottom:1px solid var(--border-default);padding:0 32px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:10;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('s0')">← Back</button>
+      <span style="font-size:12px;color:var(--text-tertiary);">Open Challenges / GreenTech Innovation Challenge</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary btn-sm" onclick="showScreen('s1')">Apply Now →</button>
+    </div>
+  </nav>
+
+  <div class="detail-hero">
+    <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=1200&q=70" alt="">
+    <div class="detail-hero-content" style="position:relative;padding:32px 48px;color:#fff;width:100%;">
+      <div style="display:flex;gap:8px;margin-bottom:10px;"><span class="badge badge-yellow">⏰ Closing in 11 days</span><span class="badge badge-green">Open</span></div>
+      <h1 style="font-size:28px;font-weight:600;margin:0 0 6px;">GreenTech Innovation Challenge</h1>
+      <p style="font-size:14px;opacity:.8;margin:0;">Technology solutions reducing carbon emissions and supporting the circular economy.</p>
+    </div>
+  </div>
+
+  <div class="detail-inner-grid" style="max-width:1100px;width:100%;margin:0 auto;padding:32px 32px 64px;display:grid;grid-template-columns:1fr 300px;gap:28px;align-items:start;">
+    <div>
+      <div class="card"><div class="card-header"><span class="card-title">About This Challenge</span></div><div class="card-body"><p style="font-size:13px;color:var(--text-body);line-height:1.7;margin-bottom:12px;">The GreenTech Innovation Challenge invites startups, scale-ups, and SMEs to submit technology-driven solutions that directly address climate change and support the transition to a circular economy.</p><p style="font-size:13px;color:var(--text-body);line-height:1.7;">We are seeking innovations in areas including renewable energy integration, industrial decarbonisation, smart waste management, sustainable logistics, and material science.</p></div></div>
+
+      <div class="card"><div class="card-header"><span class="card-title">Eligibility &amp; Requirements</span></div><div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:10px;font-size:13px;"><span style="color:var(--success-500);">✓</span><span>Registered company (any EU/EEA jurisdiction)</span></div>
+        <div style="display:flex;gap:10px;font-size:13px;"><span style="color:var(--success-500);">✓</span><span>Technology at TRL 3–7</span></div>
+        <div style="display:flex;gap:10px;font-size:13px;"><span style="color:var(--success-500);">✓</span><span>Team of minimum 2 FTEs</span></div>
+        <div style="display:flex;gap:10px;font-size:13px;"><span style="color:var(--success-500);">✓</span><span>Not previously awarded by this programme</span></div>
+      </div></div>
+
+      <div class="card"><div class="card-header"><span class="card-title">What You Need to Submit</span></div><div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--text-body);"><div style="width:20px;height:20px;border-radius:50%;background:var(--brand-primary-subtle);color:var(--brand-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">1</div><span>Organisation profile (name, website, country, team size)</span></div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--text-body);"><div style="width:20px;height:20px;border-radius:50%;background:var(--brand-primary-subtle);color:var(--brand-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">2</div><span>One-page summary (abstract, problem, solution, TRL)</span></div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--text-body);"><div style="width:20px;height:20px;border-radius:50%;background:var(--brand-primary-subtle);color:var(--brand-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">3</div><span>7-section structured proposal (max 4 pages equivalent)</span></div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--text-body);"><div style="width:20px;height:20px;border-radius:50%;background:var(--brand-primary-subtle);color:var(--brand-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">4</div><span>Grant funding allocation plan (€100,000 total)</span></div>
+      </div></div>
+    </div>
+
+    <!-- Sidebar panel -->
+    <div>
+      <div class="card" style="border:2px solid var(--brand-primary);">
+        <div style="padding:18px;">
+          <div style="font-size:22px;font-weight:700;color:var(--brand-primary);margin-bottom:4px;">€600,000</div>
+          <div style="font-size:12px;color:var(--text-tertiary);margin-bottom:16px;">Total investment fund across up to 6 awardees</div>
+          <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="showScreen('s1')">Create Account &amp; Apply →</button>
+          <button class="btn btn-ghost" style="width:100%;margin-bottom:14px;font-size:13px;" onclick="showScreen('s1_reg_only')">Register only (skip application)</button>
+          <div style="font-size:12px;color:var(--text-tertiary);text-align:center;">Already have an account? <span class="text-link" onclick="showScreen('s_login')" style="color:var(--text-link);cursor:pointer;font-weight:500;">Log in</span></div>
+        </div>
+        <div style="border-top:1px solid var(--border-default);padding:14px 18px;display:flex;flex-direction:column;gap:8px;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-tertiary);">Deadline</span><strong>Mar 31, 2026</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-tertiary);">Time remaining</span><strong style="color:var(--warning-700);">11 days</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-tertiary);">Applications</span><strong>78 submitted</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-tertiary);">TRL requirement</span><strong>TRL 3–7</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN: Login
+==================================================== -->
+<div id="s_login" class="screen full-col" style="background:var(--surface-page);align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:440px;padding:24px;">
+    <div style="text-align:center;margin-bottom:28px;cursor:pointer;" onclick="showScreen('s0')">
+      <div class="logo-mark" style="margin:0 auto 10px;width:40px;height:40px;font-size:14px;">IP</div>
+      <div style="font-size:18px;font-weight:600;">InnovatePlatform</div>
+    </div>
+    <div class="card">
+      <div class="card-header" style="border-bottom:none;padding-bottom:8px;"><span class="card-title" style="font-size:16px;">Welcome back</span></div>
+      <div class="card-body">
+        <div class="field"><label class="field-label">Work Email <span class="req">*</span></label><input class="input" type="email" value="marta@greenloop.io" placeholder="you@company.com"></div>
+        <div class="field"><label class="field-label">Password <span class="req">*</span></label><input class="input" type="password" value="••••••••••" placeholder="Your password"></div>
+        <button class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;margin-bottom:10px;" onclick="showScreen('s9')">Log In →</button>
+        <div style="text-align:center;font-size:12px;color:var(--text-tertiary);">Don't have an account? <span style="color:var(--text-link);cursor:pointer;font-weight:500;" onclick="showScreen('s1')">Register free →</span></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:14px;"><button class="btn btn-ghost btn-sm" onclick="showScreen('s0')">← Back to challenges</button></div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN: Register Only (skip app)
+==================================================== -->
+<div id="s1_reg_only" class="screen full-col" style="background:var(--surface-page);align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:500px;padding:24px;">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div class="logo-mark" style="margin:0 auto 10px;width:40px;height:40px;font-size:14px;">IP</div>
+      <div style="font-size:18px;font-weight:600;">Create Your Account</div>
+      <div style="font-size:13px;color:var(--text-tertiary);margin-top:4px;">You can come back and apply later</div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="grid-2"><div class="field"><label class="field-label">First Name <span class="req">*</span></label><input class="input" placeholder="Marta"></div><div class="field"><label class="field-label">Last Name <span class="req">*</span></label><input class="input" placeholder="Kowalski"></div></div>
+        <div class="field"><label class="field-label">Work Email <span class="req">*</span></label><input class="input" type="email" placeholder="marta@company.com"></div>
+        <div class="field"><label class="field-label">Company Name <span class="req">*</span></label><input class="input" placeholder="Your company"></div>
+        <div class="field"><label class="field-label">Password <span class="req">*</span></label><input class="input" type="password" placeholder="Min. 8 characters"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn btn-success btn-lg" style="flex:1;" onclick="showScreen('s9')">Create Account &amp; Continue to App →</button>
+        </div>
+        <button class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:13px;" onclick="showScreen('s9')">Register only — apply later</button>
+        <div style="text-align:center;font-size:12px;color:var(--text-tertiary);margin-top:10px;">Already registered? <span style="color:var(--text-link);cursor:pointer;" onclick="showScreen('s_login')">Log in</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  HELPERS: Shared sidebar macro
+  (Each screen gets its own sidebar, defined inline below)
+==================================================== -->
+
+<!-- ====================================================
+  SCREEN 1: Organisation Setup
+==================================================== -->
+<div id="s1" class="screen">
+  <div class="sidebar" id="sb1">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-1" class="org-switcher-wrap"><!-- org switcher injected by JS --></div>
+    <div style="padding:12px 0;">
+      <div class="sidebar-item active"><div class="step-dot current">1</div><div><div style="font-size:13px;font-weight:500;">Organisation Setup</div><div style="font-size:12px;opacity:.5;margin-top:1px;">Account &amp; company details</div></div></div>
+      <div class="sidebar-sub active-sub">▶ Account credentials</div>
+      <div class="sidebar-sub">○ Company profile</div>
+      <div class="sidebar-sub">○ Legal information</div>
+      <div class="sidebar-item" style="margin-top:8px;"><div class="step-dot">2</div><div><div style="font-size:13px;font-weight:500;">Challenge Application</div><div style="font-size:12px;opacity:.5;margin-top:1px;">Full proposal</div></div></div>
+      <div class="sidebar-item" style="margin-top:8px;"><div class="step-dot">3</div><div><div style="font-size:13px;font-weight:500;">Review &amp; Submit</div></div></div>
+    </div>
+    <div class="sidebar-progress"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);"><span>Overall Progress</span><span>15%</span></div><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:15%"></div></div></div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">marta@greenloop.io</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><path d="M0 1h20M0 8h20M0 15h20" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="breadcrumb"><div class="bc-step active"><span>Organisation</span></div><span class="bc-sep">——</span><div class="bc-step pending"><span>Application</span></div><span class="bc-sep">——</span><div class="bc-step pending"><span>Submit</span></div></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="autosave"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M3.5 6l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg> Saved automatically</div>
+        <button class="btn btn-ghost btn-sm" onclick="openTutorial('registration')">▶ Tutorial</button>
+      </div>
+    </div>
+    <div class="content"><div class="content-inner">
+      <div class="form-sidebar-grid" style="display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start;">
+        <div>
+          <div style="margin-bottom:22px;"><h1 style="font-size:20px;font-weight:600;margin:0 0 4px;">Create Your Account</h1><p style="font-size:13px;color:var(--text-body);">Set up your startup account to access the Innovation Platform</p></div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Account Credentials</span><span class="sec-status complete">✓ Complete</span></div>
+            <div class="card-body">
+              <div class="grid-2">
+                <div class="field"><label class="field-label">First Name <span class="req">*</span></label><div class="input-wrap"><input class="input filled" value="Marta" readonly><svg class="input-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M5.5 8l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+                <div class="field"><label class="field-label">Last Name <span class="req">*</span></label><div class="input-wrap"><input class="input filled" value="Kowalski" readonly><svg class="input-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M5.5 8l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+              </div>
+              <div class="field"><label class="field-label">Work Email <span class="req">*</span></label><div class="input-wrap"><input class="input filled" value="marta@greenloop.io" readonly><svg class="input-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M5.5 8l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+              <div class="field"><label class="field-label">Password <span class="req">*</span></label><div class="input-wrap"><input class="input filled" type="password" value="Secure123!" readonly><svg class="input-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M5.5 8l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="pwd-bars"><div class="pwd-bar strong"></div><div class="pwd-bar strong"></div><div class="pwd-bar strong"></div><div class="pwd-bar strong"></div></div><div class="field-hint">Password strength: <strong style="color:var(--success-500);">Strong</strong></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Company Profile</span><span class="sec-status complete">✓ Complete</span></div>
+            <div class="card-body">
+              <div class="grid-2">
+                <div class="field"><label class="field-label">Company Name <span class="req">*</span></label><div class="input-wrap"><input class="input filled" value="GreenLoop Systems" readonly><svg class="input-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M5.5 8l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+                <div class="field"><label class="field-label">Website <span class="req">*</span></label><div class="input-wrap"><input class="input filled" value="https://greenloop.io" readonly><svg class="input-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M5.5 8l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+                <div class="field"><label class="field-label">Country <span class="req">*</span></label><select class="select filled"><option>Poland</option></select></div>
+                <div class="field"><label class="field-label">Team Size <span class="req">*</span></label><select class="select filled"><option>11–25 employees</option></select></div>
+              </div>
+              <div class="field" style="margin-bottom:0;"><div class="check-row" onclick="this.querySelector('.check-box').classList.toggle('on')"><div class="check-box on"></div><span class="check-label">I confirm I am authorised to submit on behalf of this company.</span></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Legal Information</span><span class="sec-status empty">○ Not Started</span></div>
+            <div class="card-body">
+              <div class="grid-2"><div class="field"><label class="field-label">Registration Number <span class="req">*</span></label><input class="input" placeholder="e.g. KRS 0000123456"></div><div class="field"><label class="field-label">VAT Number</label><input class="input" placeholder="Optional"></div></div>
+              <div class="field" style="margin-bottom:0;"><label class="field-label">Registered Address <span class="req">*</span></label><input class="input" placeholder="Full registered address"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Info panel -->
+        <div>
+          <div style="background:var(--dark-800);border-radius:12px;padding:22px;color:#fff;margin-bottom:14px;">
+            <h3 style="font-size:16px;font-weight:600;margin:0 0 10px;">Join the Innovation Ecosystem</h3>
+            <p style="font-size:12px;opacity:.6;line-height:1.7;margin:0 0 16px;">Apply to challenges, get feedback from expert reviewers, and join accelerators.</p>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <div style="background:rgba(255,255,255,.08);padding:9px 12px;border-radius:6px;font-size:12px;">✓ Apply to multiple challenges</div>
+              <div style="background:rgba(255,255,255,.08);padding:9px 12px;border-radius:6px;font-size:12px;">✓ Track evaluation scores live</div>
+              <div style="background:rgba(255,255,255,.08);padding:9px 12px;border-radius:6px;font-size:12px;">✓ Expert reviewer feedback</div>
+              <div style="background:rgba(255,255,255,.08);padding:9px 12px;border-radius:6px;font-size:12px;">✓ Accelerator programmes</div>
+            </div>
+          </div>
+          <div class="card" style="padding:16px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;"><div style="width:30px;height:30px;border-radius:50%;background:var(--brand-primary-subtle);color:var(--brand-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;">?</div><div><div style="font-size:12px;font-weight:600;">Need help?</div><div style="font-size:12px;color:var(--text-tertiary);">Watch our quick guide</div></div></div>
+            <button class="btn btn-secondary" style="width:100%;font-size:12px;" onclick="openTutorial('registration')">▶ Watch Onboarding Guide (45s)</button>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="footer-nav">
+      <button class="btn btn-ghost" onclick="showScreen('s0')">← Back</button>
+      <button class="btn btn-primary btn-lg" onclick="showScreen('s2')">Continue to Application →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN 2: Select Challenge
+==================================================== -->
+<div id="s2" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-2" class="org-switcher-wrap"></div>
+    <div style="padding:12px 0;">
+      <div class="sidebar-item"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Organisation Setup</div></div></div>
+      <div class="sidebar-item active" style="margin-top:6px;"><div class="step-dot current">2</div><div><div style="font-size:13px;font-weight:500;">Challenge Application</div></div></div>
+      <div class="sidebar-sub active-sub">▶ Select challenge</div>
+      <div class="sidebar-sub" onclick="goToStep('s3a')" style="cursor:pointer;color:rgba(255,255,255,.25);" title="Select a challenge first">○ 1–2 Summary</div>
+      <div class="sidebar-sub" onclick="goToStep('s3b')" style="cursor:pointer;color:rgba(255,255,255,.25);" title="Select a challenge first">○ 3 Technical</div>
+      <div class="sidebar-sub" onclick="goToStep('s3c')" style="cursor:pointer;color:rgba(255,255,255,.25);" title="Select a challenge first">○ 4 Roadmap &amp; Risks</div>
+      <div class="sidebar-sub" onclick="goToStep('s3d')" style="cursor:pointer;color:rgba(255,255,255,.25);" title="Select a challenge first">○ 5 Commercial</div>
+      <div class="sidebar-sub" onclick="goToStep('s3e')" style="cursor:pointer;color:rgba(255,255,255,.25);" title="Select a challenge first">○ 6–7 IP &amp; Funding</div>
+      <div class="sidebar-item" style="margin-top:8px;"><div class="step-dot">3</div><div><div style="font-size:13px;font-weight:500;">Review &amp; Submit</div></div></div>
+    </div>
+    <div class="sidebar-progress"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);"><span>Progress</span><span>28%</span></div><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:28%"></div></div></div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">GreenLoop Systems</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><path d="M0 1h20M0 8h20M0 15h20" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="breadcrumb"><div class="bc-step done"><span class="bc-check">✓</span><span>Organisation</span></div><span class="bc-sep">——</span><div class="bc-step active"><span>Application</span></div><span class="bc-sep">——</span><div class="bc-step pending"><span>Submit</span></div></div>
+      <div style="display:flex;align-items:center;gap:12px;"><div class="autosave"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M3.5 6l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg> <span class="autosave-label">Saved</span></div><button class="btn btn-ghost btn-sm" onclick="openExitModal()" style="color:var(--text-tertiary);font-size:12px;">✕ Exit</button></div>
+    </div>
+    <div class="content"><div class="content-inner">
+      <div class="substep-row"><div class="substep-item"><div class="substep-circle active"></div><div class="substep-label active">Challenge</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3a')" style="cursor:pointer;" title="Go to Summary"><div class="substep-circle pending"></div><div class="substep-label">Summary</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3b')" style="cursor:pointer;" title="Go to Technical"><div class="substep-circle pending"></div><div class="substep-label">Technical</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3c')" style="cursor:pointer;" title="Go to Roadmap"><div class="substep-circle pending"></div><div class="substep-label">Roadmap &amp; Risks</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3d')" style="cursor:pointer;" title="Go to Commercial"><div class="substep-circle pending"></div><div class="substep-label">Commercial</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3e')" style="cursor:pointer;" title="Go to IP &amp; Funding"><div class="substep-circle pending"></div><div class="substep-label">IP &amp; Funding</div></div></div>
+      <div style="margin-bottom:22px;"><h1 style="font-size:20px;font-weight:600;margin:0 0 4px;">Select a Challenge</h1><p style="font-size:13px;color:var(--text-body);">Choose the innovation challenge you want to apply to</p></div>
+      <div class="ch-card selected" onclick="this.classList.toggle('selected')" style="display:grid;grid-template-columns:120px 1fr;margin-bottom:12px;border-top:3px solid var(--brand-primary);gap:0;">
+        <div style="height:100%;min-height:90px;overflow:hidden;"><img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=300&q=70" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+        <div style="padding:14px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><h3 style="font-size:14px;font-weight:600;margin:0;">GreenTech Innovation Challenge</h3><div style="width:22px;height:22px;border-radius:50%;background:var(--brand-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">✓</div></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><span class="badge badge-green">Sustainability</span><span class="badge badge-grey">Mar 31 · 11 days</span><span class="badge badge-grey">€600,000</span></div></div>
+      </div>
+      <div class="ch-card" onclick="this.classList.toggle('selected')" style="display:grid;grid-template-columns:120px 1fr;margin-bottom:12px;gap:0;">
+        <div style="height:100%;min-height:90px;overflow:hidden;"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&q=70" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+        <div style="padding:14px;"><h3 style="font-size:14px;font-weight:600;margin:0 0 8px;">Smart Mobility 2026</h3><div style="display:flex;gap:5px;flex-wrap:wrap;"><span class="badge badge-blue">Transport</span><span class="badge badge-grey">Mar 31</span><span class="badge badge-grey">€750,000</span></div></div>
+      </div>
+      <div class="ch-card" onclick="this.classList.toggle('selected')" style="display:grid;grid-template-columns:120px 1fr;margin-bottom:12px;gap:0;">
+        <div style="height:100%;min-height:90px;overflow:hidden;"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=300&q=70" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+        <div style="padding:14px;"><h3 style="font-size:14px;font-weight:600;margin:0 0 8px;">HealthTech Accelerator 2026</h3><div style="display:flex;gap:5px;flex-wrap:wrap;"><span class="badge badge-red">Health</span><span class="badge badge-grey">Apr 15</span><span class="badge badge-grey">€500,000</span></div></div>
+      </div>
+    </div></div>
+    <div class="footer-nav">
+      <button class="btn btn-ghost" onclick="showScreen('s1')">← Back</button>
+      <button class="btn btn-primary btn-lg" onclick="goToStep('s3a')">Next: Summary →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN 3a: Proposal — 1 Abstract + 2 Relevance
+==================================================== -->
+<div id="s3a" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-3a" class="org-switcher-wrap"></div>
+    <div style="padding:12px 0;">
+      <div class="sidebar-item"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Organisation Setup</div></div></div>
+      <div class="sidebar-item active" style="margin-top:6px;"><div class="step-dot current">2</div><div><div style="font-size:13px;font-weight:500;">Challenge Application</div></div></div>
+      <div class="sidebar-sub done-sub">✓ Select challenge</div>
+      <div class="sidebar-sub active-sub">▶ 1–2 Summary</div>
+      <div class="sidebar-sub" onclick="goToStep('s3b')" style="cursor:pointer;">○ 3 Technical</div>
+      <div class="sidebar-sub" onclick="goToStep('s3c')" style="cursor:pointer;">○ 4 Roadmap &amp; Risks</div>
+      <div class="sidebar-sub" onclick="goToStep('s3d')" style="cursor:pointer;">○ 5 Commercial</div>
+      <div class="sidebar-sub" onclick="goToStep('s3e')" style="cursor:pointer;">○ 6–7 IP &amp; Funding</div>
+      <div class="sidebar-item" style="margin-top:8px;"><div class="step-dot">3</div><div><div style="font-size:13px;font-weight:500;">Review &amp; Submit</div></div></div>
+    </div>
+    <div class="sidebar-progress"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);"><span>Progress</span><span>38%</span></div><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:38%"></div></div></div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">GreenLoop Systems</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><path d="M0 1h20M0 8h20M0 15h20" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="breadcrumb"><div class="bc-step done"><span class="bc-check">✓</span><span>Organisation</span></div><span class="bc-sep">——</span><div class="bc-step active"><span>Application</span></div><span class="bc-sep">——</span><div class="bc-step pending"><span>Submit</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div class="autosave"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M3.5 6l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg> <span class="autosave-label">Saved</span></div><button class="btn btn-ghost btn-sm" onclick="openTutorial('proposal')">▶ Guide</button><button class="btn btn-ghost btn-sm" onclick="toggleHelp()">? Help</button><div style="width:1px;height:20px;background:var(--border-default);"></div><button class="btn btn-ghost btn-sm" onclick="openExitModal()" style="color:var(--text-tertiary);font-size:12px;">✕ Exit</button></div>
+    </div>
+    <div class="content"><div class="content-inner">
+      <div class="substep-row"><div class="substep-item" onclick="showScreen('s2')" style="cursor:pointer;" title="Go to Challenge"><div class="substep-circle done"></div><div class="substep-label">Challenge</div></div><div class="substep-line done"></div><div class="substep-item"><div class="substep-circle active"></div><div class="substep-label active">Summary</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3b')" style="cursor:pointer;" title="Go to Technical"><div class="substep-circle pending"></div><div class="substep-label">Technical</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3c')" style="cursor:pointer;" title="Go to Roadmap"><div class="substep-circle pending"></div><div class="substep-label">Roadmap &amp; Risks</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3d')" style="cursor:pointer;" title="Go to Commercial"><div class="substep-circle pending"></div><div class="substep-label">Commercial</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3e')" style="cursor:pointer;" title="Go to IP &amp; Funding"><div class="substep-circle pending"></div><div class="substep-label">IP &amp; Funding</div></div></div>
+
+      <div class="step-context-banner"><div><div class="scb-title">1–2 — Summary</div><div class="scb-sub">Abstract · relevance to challenge · TRL</div></div><div class="scb-step-counter">Step 2 of 6</div></div>
+
+      <!-- Live quad chart preview -->
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Quad Chart Preview</div><div class="card-subtitle">Live one-page overview — as seen by evaluators</div></div>
+          <span class="badge badge-grey">Auto-updates</span>
+        </div>
+        <div class="card-body" style="padding:14px;">
+          <div class="quad-grid">
+            <div class="quad-cell"><div class="quad-label">Problem</div><div class="quad-text" id="qc-problem">Returns &amp; waste in e-commerce represent a €72B annual cost. Systems are fragmented, manual, and inefficient.</div></div>
+            <div class="quad-cell"><div class="quad-label">Solution</div><div class="quad-text" id="qc-solution">CircleFlow uses AI-driven routing to automate the full reverse logistics chain.</div></div>
+            <div class="quad-cell"><div class="quad-label">Technical Approach &amp; TRL</div><div class="quad-text" id="qc-tech"><em style="color:var(--text-tertiary);">Fill in Technical section →</em></div></div>
+            <div class="quad-cell"><div class="quad-label">Expected Impact</div><div class="quad-text" id="qc-impact"><em style="color:var(--text-tertiary);">Fill in Commercial section →</em></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1 Abstract -->
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">1 — Abstract</div><div class="card-subtitle">High-level elevator pitch · 1 paragraph · max 150 words</div></div><span class="sec-status complete">✓ Complete</span></div>
+        <div class="card-body">
+          <div class="field"><label class="field-label">Project Title <span class="req">*</span></label><div class="input-wrap"><input class="input filled" value="CircleFlow — Intelligent Reverse Logistics Platform" readonly><svg class="input-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M5.5 8l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+          <div class="field"><label class="field-label">Abstract <span class="req">*</span></label>
+            <textarea class="textarea" style="border-color:var(--success-500);min-height:80px;" readonly>CircleFlow is an AI-powered reverse logistics platform that automates product returns, refurbishment routing, and circular resale for e-commerce retailers — reducing waste by up to 65% and cutting return-handling costs in half.</textarea>
+            <div class="field-hint">One paragraph · max 150 words · equivalent to an elevator pitch</div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label class="field-label">Technology Readiness Level <span class="req">*</span></label><select class="select filled"><option>TRL 5 — Technology validated in relevant environment</option></select></div>
+            <div class="field"><label class="field-label">Development Stage <span class="req">*</span></label><select class="select filled"><option>MVP Validated</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Relevance -->
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">2 — Relevance to Challenge</div><div class="card-subtitle">Demonstrate alignment with the challenge brief</div></div><span class="sec-status complete">✓ Complete</span></div>
+        <div class="card-body">
+          <div class="field"><label class="field-label">Problem Statement <span class="req">*</span></label><textarea class="textarea" style="border-color:var(--success-500);min-height:70px;" readonly>Returns &amp; waste in e-commerce represent a €72B annual cost. Systems are fragmented, manual, and environmentally inefficient.</textarea></div>
+          <div class="field"><label class="field-label">Challenge Aspects Addressed <span class="req">*</span></label><textarea class="textarea" style="border-color:var(--success-500);min-height:70px;" readonly>Circular Economy · Logistics Decarbonisation · Smart Waste Reduction. We directly target the GreenTech challenge's focus on end-of-life product management and scope 3 emissions reduction.</textarea><div class="field-hint">Which specific aspects of the challenge does your solution address?</div></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="footer-nav">
+      <button class="btn btn-ghost" onclick="showScreen('s2')">← Back</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="goToStep('s3c');showToast('Skipped to Roadmap &amp; Risks')">Skip ahead ↓</button>
+        <button class="btn btn-primary btn-lg" onclick="goToStep('s3b')">Next: Technical Solution →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN 3b: Proposal — 3 Technical Solution
+==================================================== -->
+<div id="s3b" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-3b" class="org-switcher-wrap"></div>
+    <div style="padding:12px 0;">
+      <div class="sidebar-item"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Organisation Setup</div></div></div>
+      <div class="sidebar-item active" style="margin-top:6px;"><div class="step-dot current">2</div><div><div style="font-size:13px;font-weight:500;">Challenge Application</div></div></div>
+      <div class="sidebar-sub done-sub">✓ Select challenge</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3a')" style="cursor:pointer;">✓ 1–2 Summary</div>
+      <div class="sidebar-sub active-sub">▶ 3 Technical</div>
+      <div class="sidebar-sub" onclick="goToStep('s3c')" style="cursor:pointer;">○ 4 Roadmap &amp; Risks</div>
+      <div class="sidebar-sub" onclick="goToStep('s3d')" style="cursor:pointer;">○ 5 Commercial</div>
+      <div class="sidebar-sub" onclick="goToStep('s3e')" style="cursor:pointer;">○ 6–7 IP &amp; Funding</div>
+      <div class="sidebar-item" style="margin-top:8px;"><div class="step-dot">3</div><div><div style="font-size:13px;font-weight:500;">Review &amp; Submit</div></div></div>
+    </div>
+    <div class="sidebar-progress"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);"><span>Progress</span><span>52%</span></div><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:52%"></div></div></div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">GreenLoop Systems</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><path d="M0 1h20M0 8h20M0 15h20" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="breadcrumb"><div class="bc-step done"><span class="bc-check">✓</span><span>Organisation</span></div><span class="bc-sep">——</span><div class="bc-step active"><span>Application</span></div><span class="bc-sep">——</span><div class="bc-step pending"><span>Submit</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div class="autosave"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M3.5 6l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg> <span class="autosave-label">Saved</span></div><button class="btn btn-ghost btn-sm" onclick="toggleHelp()">? Help</button><div style="width:1px;height:20px;background:var(--border-default);"></div><button class="btn btn-ghost btn-sm" onclick="openExitModal()" style="color:var(--text-tertiary);font-size:12px;">✕ Exit</button></div>
+    </div>
+    <div class="content"><div class="content-inner">
+      <div class="substep-row"><div class="substep-item" onclick="showScreen('s2')" style="cursor:pointer;" title="Go to Challenge"><div class="substep-circle done"></div><div class="substep-label">Challenge</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3a')" style="cursor:pointer;" title="Go to Summary"><div class="substep-circle done"></div><div class="substep-label">Summary</div></div><div class="substep-line done"></div><div class="substep-item"><div class="substep-circle active"></div><div class="substep-label active">Technical</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3c')" style="cursor:pointer;" title="Go to Roadmap"><div class="substep-circle pending"></div><div class="substep-label">Roadmap &amp; Risks</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3d')" style="cursor:pointer;" title="Go to Commercial"><div class="substep-circle pending"></div><div class="substep-label">Commercial</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3e')" style="cursor:pointer;" title="Go to IP &amp; Funding"><div class="substep-circle pending"></div><div class="substep-label">IP &amp; Funding</div></div></div>
+
+      <div class="step-context-banner"><div><div class="scb-title">3 — Technical Solution</div><div class="scb-sub">Technologies · novelty · performance claims · current state</div></div><div class="scb-step-counter">Step 3 of 6</div></div>
+
+      <div class="alert alert-info" style="margin-bottom:16px;"><span class="alert-icon">ℹ</span><div><strong>Core evaluation section.</strong> Describe your technologies, novelty, performance claims, and development state. Aim for ~2 pages equivalent depth — this is weighted most heavily by reviewers.</div></div>
+
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">3 — Technical Solution</div><div class="card-subtitle">Technologies · novelty · performance claims · current state</div></div><span class="sec-status partial">⚠ Partial</span></div>
+        <div class="card-body">
+          <div class="field"><label class="field-label">Solution Summary <span class="req">*</span></label><div class="input-wrap"><input class="input filled" value="CircleFlow uses AI-driven routing to automate the full reverse logistics chain…" readonly><svg class="input-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M5.5 8l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+
+          <!-- Short vs long form toggle -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+            <label class="field-label" style="margin:0;">Technical Detail &amp; Innovation <span class="req">*</span></label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:12px;color:var(--text-tertiary);">Form:</span>
+              <div style="display:flex;background:var(--grey-100);border-radius:6px;padding:2px;gap:2px;">
+                <button id="form-short-btn" class="btn btn-sm" style="height:26px;padding:0 10px;font-size:12px;background:var(--brand-primary);color:#fff;border:none;" onclick="switchForm('short')">Short</button>
+                <button id="form-long-btn" class="btn btn-sm" style="height:26px;padding:0 10px;font-size:12px;background:transparent;border:none;color:var(--text-tertiary);" onclick="switchForm('long')">Long</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="openTutorial('technical')" style="font-size:12px;height:26px;padding:0 10px;">? Guide</button>
+            </div>
+          </div>
+          <!-- Short form -->
+          <div id="form-short">
+            <textarea class="textarea" style="min-height:120px;" oninput="updateShortCharCount(this)" placeholder="Summarise your innovation in 200–300 words. What makes it uniquely different? What are the key performance claims?"></textarea>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+              <div class="field-hint">Short form — switch to Long for full depth when ready.</div>
+              <div class="field-hint" id="short-char-count" style="font-family:'DM Mono',monospace;color:var(--text-tertiary);">0 / 1,500 characters</div>
+            </div>
+          </div>
+          <!-- Long form (RTE) -->
+          <div id="form-long" style="display:none;">
+            <div class="card" style="border-color:var(--danger-500);margin-bottom:0;">
+              <div class="rte-toolbar">
+                <select onchange="rteExec('formatBlock',this.value);this.blur();" style="height:26px;border:1px solid var(--border-default);border-radius:4px;font-size:12px;padding:0 6px;cursor:pointer;width:88px;"><option value="p">Paragraph</option><option value="h2">Heading 1</option><option value="h3">Heading 2</option><option value="h4">Heading 3</option></select>
+                <div class="rte-sep"></div>
+                <button class="rte-btn" title="Undo" onclick="rteExec('undo')">↩</button>
+                <button class="rte-btn" title="Redo" onclick="rteExec('redo')">↪</button>
+                <div class="rte-sep"></div>
+                <button class="rte-btn" title="Bold" onclick="rteExec('bold')"><b>B</b></button>
+                <button class="rte-btn" title="Italic" onclick="rteExec('italic')"><i>I</i></button>
+                <button class="rte-btn" title="Underline" onclick="rteExec('underline')"><u>U</u></button>
+                <div class="rte-sep"></div>
+                <button class="rte-btn" title="Bullet list" onclick="rteExec('insertUnorderedList')">≡</button>
+                <button class="rte-btn" title="Numbered list" onclick="rteExec('insertOrderedList')">⋮</button>
+                <div class="rte-sep"></div>
+                <button class="rte-btn" title="Link" onclick="rteInsertLink()" style="font-size:12px;width:34px;">🔗</button>
+                <button class="rte-btn" title="Clear formatting" onclick="rteExec('removeFormat')" style="font-size:12px;width:28px;">Tx</button>
+              </div>
+              <div class="rte-body" contenteditable="true" id="rte1" oninput="updateWordCount()" style="min-height:220px;" placeholder="What makes your solution uniquely different from existing alternatives? Describe core technologies, performance claims, and competitive advantages…"></div>
+              <div class="rte-footer" style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:12px;color:var(--text-tertiary);">Aim for 500–800 words</span><div style="display:flex;align-items:center;gap:8px;"><span id="wc1" style="font-size:12px;font-family:'DM Mono',monospace;">0 / 2,000 words</span><div style="width:72px;height:3px;background:var(--grey-100);border-radius:2px;overflow:hidden;"><div id="wc-bar1" style="height:100%;width:0%;background:var(--brand-secondary);border-radius:2px;"></div></div></div></div>
+            </div>
+            <div class="field-error" style="margin-top:6px;">⚠ This field is required.</div>
+          </div>
+
+          <!-- Tags with expand/collapse -->
+          <div class="field" style="margin-top:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <label class="field-label" style="margin:0;">Technology Tags <span class="req">*</span> <span id="tag-count" class="badge badge-yellow" style="text-transform:none;letter-spacing:0;">3 selected — select 5–10</span></label>
+              <button class="btn btn-ghost btn-sm" id="tag-toggle-btn" onclick="toggleTags()" style="font-size:12px;height:26px;padding:0 10px;">Show all ↓</button>
+            </div>
+            <div class="tag-section collapsed" id="tag-section">
+              <div id="tag-grid" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+            </div>
+            <div id="tag-alert" class="alert alert-warning" style="margin-top:10px;margin-bottom:0;display:flex;">
+              <span class="alert-icon">⚠</span>
+              <span>Select between 5 and 10 tags. You have <span id="tag-num">3</span> selected.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supporting file -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Supporting File</span><span class="badge badge-grey">Optional</span></div>
+        <div class="card-body">
+          <div id="upload-empty" class="upload-zone" onclick="simulateUpload()">
+            <div style="font-size:28px;margin-bottom:6px;">📎</div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:3px;">Click to upload or drag &amp; drop</div>
+            <div style="font-size:12px;color:var(--text-tertiary);">PDF, DOCX, PPTX · Max 20MB</div>
+          </div>
+          <div id="upload-done" class="file-attached" style="display:none;">
+            <span style="font-size:20px;">📄</span>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:600;">TechProposal_GreenLoop_2026.pdf</div><div style="font-size:12px;color:var(--text-tertiary);">Uploaded · 4.2 MB</div></div>
+            <button class="btn btn-ghost btn-sm" onclick="downloadFile()">↓ Download</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--danger-500);" onclick="removeFile()">✕ Remove</button>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="footer-nav">
+      <button class="btn btn-ghost" onclick="goToStep('s3a')">← Back</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="goToStep('s3d');showToast('Skipped to Commercial')">Skip →</button>
+        <button class="btn btn-primary btn-lg" onclick="goToStep('s3c')">Next: Roadmap →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN 3c: Proposal — 4 Roadmap & Risks
+==================================================== -->
+<div id="s3c" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-3c" class="org-switcher-wrap"></div>
+    <div style="padding:12px 0;">
+      <div class="sidebar-item"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Organisation Setup</div></div></div>
+      <div class="sidebar-item active" style="margin-top:6px;"><div class="step-dot current">2</div><div><div style="font-size:13px;font-weight:500;">Challenge Application</div></div></div>
+      <div class="sidebar-sub done-sub" onclick="showScreen('s2')" style="cursor:pointer;">✓ Select challenge</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3a')" style="cursor:pointer;">✓ 1–2 Summary</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3b')" style="cursor:pointer;">✓ 3 Technical</div>
+      <div class="sidebar-sub active-sub">▶ 4 Roadmap &amp; Risks</div>
+      <div class="sidebar-sub" onclick="goToStep('s3d')" style="cursor:pointer;">○ 5 Commercial</div>
+      <div class="sidebar-sub" onclick="goToStep('s3e')" style="cursor:pointer;">○ 6–7 IP &amp; Funding</div>
+      <div class="sidebar-item" style="margin-top:8px;"><div class="step-dot">3</div><div><div style="font-size:13px;font-weight:500;">Review &amp; Submit</div></div></div>
+    </div>
+    <div class="sidebar-progress"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);"><span>Progress</span><span>62%</span></div><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:62%"></div></div></div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">GreenLoop Systems</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><path d="M0 1h20M0 8h20M0 15h20" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="breadcrumb"><div class="bc-step done"><span class="bc-check">✓</span><span>Organisation</span></div><span class="bc-sep">——</span><div class="bc-step active"><span>Application</span></div><span class="bc-sep">——</span><div class="bc-step pending"><span>Submit</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div class="autosave"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M3.5 6l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg> <span class="autosave-label">Saved</span></div><button class="btn btn-ghost btn-sm" onclick="toggleHelp()">? Help</button><div style="width:1px;height:20px;background:var(--border-default);"></div><button class="btn btn-ghost btn-sm" onclick="openExitModal()" style="color:var(--text-tertiary);font-size:12px;">✕ Exit</button></div>
+    </div>
+    <div class="content"><div class="content-inner">
+      <div class="substep-row"><div class="substep-item" onclick="showScreen('s2')" style="cursor:pointer;" title="Go to Challenge"><div class="substep-circle done"></div><div class="substep-label">Challenge</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3a')" style="cursor:pointer;" title="Go to Summary"><div class="substep-circle done"></div><div class="substep-label">Summary</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3b')" style="cursor:pointer;" title="Go to Technical"><div class="substep-circle done"></div><div class="substep-label">Technical</div></div><div class="substep-line done"></div><div class="substep-item"><div class="substep-circle active"></div><div class="substep-label active">Roadmap &amp; Risks</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3d')" style="cursor:pointer;" title="Go to Commercial"><div class="substep-circle pending"></div><div class="substep-label">Commercial</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3e')" style="cursor:pointer;" title="Go to IP &amp; Funding"><div class="substep-circle pending"></div><div class="substep-label">IP &amp; Funding</div></div></div>
+
+      <div class="step-context-banner"><div><div class="scb-title">4 — Development Roadmap &amp; Risks</div><div class="scb-sub">Milestones · risks · execution feasibility</div></div><div class="scb-step-counter">Step 4 of 6</div></div>
+
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">4 — Development Roadmap &amp; Risks</div><div class="card-subtitle">Milestones, execution feasibility, key risks &amp; mitigations</div></div><span class="sec-status empty">○ Not Started</span></div>
+        <div class="card-body">
+          <div class="field"><label class="field-label">Short-term Milestones (≈6 months) <span class="req">*</span></label><textarea class="textarea" placeholder="e.g. Complete pilot with 3 enterprise clients, integrate carrier API, launch refurbishment module…" style="min-height:80px;"></textarea></div>
+          <div class="field"><label class="field-label">Mid-term Milestones (≈12 months)</label><textarea class="textarea" placeholder="e.g. Expand to 3 EU markets, reach €4M ARR, launch SaaS tier for SMEs…" style="min-height:80px;"></textarea></div>
+          <div class="field"><label class="field-label">Key Risks &amp; Mitigations</label><textarea class="textarea" placeholder="Describe 2–3 primary risks and how you plan to mitigate them…" style="min-height:80px;"></textarea><div class="field-hint">e.g. integration risk, regulatory risk, market adoption risk</div></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="footer-nav">
+      <button class="btn btn-ghost" onclick="goToStep('s3b')">← Back</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="goToStep('s3e');showToast('Skipped to IP &amp; Funding')">Skip →</button>
+        <button class="btn btn-primary btn-lg" onclick="goToStep('s3d')">Next: Commercial →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN 3d: Proposal — 5 Commercial
+==================================================== -->
+<div id="s3d" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-3d" class="org-switcher-wrap"></div>
+    <div style="padding:12px 0;">
+      <div class="sidebar-item"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Organisation Setup</div></div></div>
+      <div class="sidebar-item active" style="margin-top:6px;"><div class="step-dot current">2</div><div><div style="font-size:13px;font-weight:500;">Challenge Application</div></div></div>
+      <div class="sidebar-sub done-sub" onclick="showScreen('s2')" style="cursor:pointer;">✓ Select challenge</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3a')" style="cursor:pointer;">✓ 1–2 Summary</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3b')" style="cursor:pointer;">✓ 3 Technical</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3c')" style="cursor:pointer;">✓ 4 Roadmap &amp; Risks</div>
+      <div class="sidebar-sub active-sub">▶ 5 Commercial</div>
+      <div class="sidebar-sub" onclick="goToStep('s3e')" style="cursor:pointer;">○ 6–7 IP &amp; Funding</div>
+      <div class="sidebar-item" style="margin-top:8px;"><div class="step-dot">3</div><div><div style="font-size:13px;font-weight:500;">Review &amp; Submit</div></div></div>
+    </div>
+    <div class="sidebar-progress"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);"><span>Progress</span><span>72%</span></div><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:72%"></div></div></div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">GreenLoop Systems</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><path d="M0 1h20M0 8h20M0 15h20" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="breadcrumb"><div class="bc-step done"><span class="bc-check">✓</span><span>Organisation</span></div><span class="bc-sep">——</span><div class="bc-step active"><span>Application</span></div><span class="bc-sep">——</span><div class="bc-step pending"><span>Submit</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div class="autosave"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M3.5 6l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg> <span class="autosave-label">Saved</span></div><div style="width:1px;height:20px;background:var(--border-default);"></div><button class="btn btn-ghost btn-sm" onclick="openExitModal()" style="color:var(--text-tertiary);font-size:12px;">✕ Exit</button></div>
+    </div>
+    <div class="content"><div class="content-inner">
+      <div class="substep-row"><div class="substep-item" onclick="showScreen('s2')" style="cursor:pointer;" title="Go to Challenge"><div class="substep-circle done"></div><div class="substep-label">Challenge</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3a')" style="cursor:pointer;" title="Go to Summary"><div class="substep-circle done"></div><div class="substep-label">Summary</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3b')" style="cursor:pointer;" title="Go to Technical"><div class="substep-circle done"></div><div class="substep-label">Technical</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3c')" style="cursor:pointer;" title="Go to Roadmap"><div class="substep-circle done"></div><div class="substep-label">Roadmap &amp; Risks</div></div><div class="substep-line done"></div><div class="substep-item"><div class="substep-circle active"></div><div class="substep-label active">Commercial</div></div><div class="substep-line"></div><div class="substep-item" onclick="goToStep('s3e')" style="cursor:pointer;" title="Go to IP &amp; Funding"><div class="substep-circle pending"></div><div class="substep-label">IP &amp; Funding</div></div></div>
+      <div class="step-context-banner"><div><div class="scb-title">5 — Commercial Analysis</div><div class="scb-sub">Market · users · adoption pathway · viability</div></div><div class="scb-step-counter">Step 5 of 6</div></div>
+
+      <div class="alert alert-info"><span class="alert-icon">ℹ</span><div><strong>High-level only — no detailed financial projections required.</strong><div style="font-size:12px;margin-top:2px;">Briefly describe your market, users, adoption pathway, and any existing partnerships.</div></div></div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">5 — Commercial Analysis</div><div class="card-subtitle">Market · users · adoption pathway · viability</div></div><span class="sec-status empty">○ Not Started</span></div>
+        <div class="card-body">
+          <div class="grid-2"><div class="field"><label class="field-label">Target Market / Sector <span class="req">*</span></label><input class="input" placeholder="e.g. E-commerce, Retail, Logistics"></div><div class="field"><label class="field-label">Target Users <span class="req">*</span></label><input class="input" placeholder="e.g. Enterprise retailers, 3PL providers"></div></div>
+          <div class="field"><label class="field-label">Adoption Pathway <span class="req">*</span></label><textarea class="textarea" placeholder="How will you reach customers and scale adoption?" style="min-height:80px;"></textarea></div>
+          <div class="field"><label class="field-label">Existing Partnerships / Investment <span style="color:var(--text-tertiary);font-weight:400;">(optional)</span></label><input class="input" placeholder="e.g. EIC Accelerator, strategic partnership with DHL"></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="footer-nav">
+      <button class="btn btn-ghost" onclick="goToStep('s3c')">← Back</button>
+      <button class="btn btn-primary btn-lg" onclick="goToStep('s3e')">Next: IP &amp; Funding →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN 3e: Proposal — 6 IP + 7 Budget
+==================================================== -->
+<div id="s3e" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-3e" class="org-switcher-wrap"></div>
+    <div style="padding:12px 0;">
+      <div class="sidebar-item"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Organisation Setup</div></div></div>
+      <div class="sidebar-item active" style="margin-top:6px;"><div class="step-dot current">2</div><div><div style="font-size:13px;font-weight:500;">Challenge Application</div></div></div>
+      <div class="sidebar-sub done-sub" onclick="showScreen('s2')" style="cursor:pointer;">✓ Select challenge</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3a')" style="cursor:pointer;">✓ 1–2 Summary</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3b')" style="cursor:pointer;">✓ 3 Technical</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3c')" style="cursor:pointer;">✓ 4 Roadmap &amp; Risks</div>
+      <div class="sidebar-sub done-sub" onclick="goToStep('s3d')" style="cursor:pointer;">✓ 5 Commercial</div>
+      <div class="sidebar-sub active-sub">▶ 6–7 IP &amp; Funding</div>
+      <div class="sidebar-item" style="margin-top:8px;"><div class="step-dot">3</div><div><div style="font-size:13px;font-weight:500;">Review &amp; Submit</div></div></div>
+    </div>
+    <div class="sidebar-progress"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);"><span>Progress</span><span>82%</span></div><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:82%"></div></div></div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">GreenLoop Systems</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><path d="M0 1h20M0 8h20M0 15h20" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="breadcrumb"><div class="bc-step done"><span class="bc-check">✓</span><span>Organisation</span></div><span class="bc-sep">——</span><div class="bc-step active"><span>Application</span></div><span class="bc-sep">——</span><div class="bc-step pending"><span>Submit</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div class="autosave"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M3.5 6l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg> <span class="autosave-label">Saved</span></div><div style="width:1px;height:20px;background:var(--border-default);"></div><button class="btn btn-ghost btn-sm" onclick="openExitModal()" style="color:var(--text-tertiary);font-size:12px;">✕ Exit</button></div>
+    </div>
+    <div class="content"><div class="content-inner">
+      <div class="substep-row"><div class="substep-item" onclick="showScreen('s2')" style="cursor:pointer;" title="Go to Challenge"><div class="substep-circle done"></div><div class="substep-label">Challenge</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3a')" style="cursor:pointer;" title="Go to Summary"><div class="substep-circle done"></div><div class="substep-label">Summary</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3b')" style="cursor:pointer;" title="Go to Technical"><div class="substep-circle done"></div><div class="substep-label">Technical</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3c')" style="cursor:pointer;" title="Go to Roadmap"><div class="substep-circle done"></div><div class="substep-label">Roadmap &amp; Risks</div></div><div class="substep-line done"></div><div class="substep-item" onclick="goToStep('s3d')" style="cursor:pointer;" title="Go to Commercial"><div class="substep-circle done"></div><div class="substep-label">Commercial</div></div><div class="substep-line done"></div><div class="substep-item"><div class="substep-circle active"></div><div class="substep-label active">IP &amp; Funding</div></div></div>
+
+      <div class="step-context-banner"><div><div class="scb-title">6–7 — IP &amp; Funding</div><div class="scb-sub">Intellectual property · budget allocation across categories</div></div><div class="scb-step-counter">Step 6 of 6</div></div>
+
+      <!-- 6 IP -->
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">6 — Intellectual Property</div><div class="card-subtitle">Patents, publications, relevant IP — all optional</div></div><span class="sec-status empty">○ Not Started</span></div>
+        <div class="card-body">
+          <div class="field"><label class="field-label">Patents</label><textarea class="textarea" placeholder="List any filed or granted patents, including jurisdiction and status…" style="min-height:60px;"></textarea></div>
+          <div class="field"><label class="field-label">Publications &amp; Research</label><textarea class="textarea" placeholder="Peer-reviewed papers, academic publications, technical reports…" style="min-height:60px;"></textarea></div>
+          <div class="field"><label class="field-label">Other Relevant IP</label><textarea class="textarea" placeholder="Trade secrets, proprietary datasets, software copyrights, trademarks…" style="min-height:60px;"></textarea></div>
+        </div>
+      </div>
+
+      <!-- 7 Budget -->
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">7 — Grant Funding</div><div class="card-subtitle">Allocate the full €100,000 grant across categories</div></div><span class="sec-status empty" id="budget-status">○ Not Started</span></div>
+        <div class="card-body">
+          <div class="alert alert-info" style="margin-bottom:14px;"><span class="alert-icon">ℹ</span><div>Total allocation must equal exactly <strong>€100,000</strong>. Distribute across all applicable categories.</div></div>
+          <div class="budget-row"><div class="budget-label">Salaries</div><div class="budget-inp-wrap"><span class="curr">€</span><input class="budget-inp" type="number" min="0" max="100000" placeholder="0" oninput="updateBudget()" id="b-salaries"></div><div class="budget-bar-wrap"><div class="budget-bar-fill" id="bb-salaries" style="width:0%"></div></div><div class="budget-pct" id="bp-salaries">0%</div></div>
+          <div class="budget-row"><div class="budget-label">Equipment / Materials</div><div class="budget-inp-wrap"><span class="curr">€</span><input class="budget-inp" type="number" min="0" max="100000" placeholder="0" oninput="updateBudget()" id="b-equipment"></div><div class="budget-bar-wrap"><div class="budget-bar-fill" id="bb-equipment" style="width:0%"></div></div><div class="budget-pct" id="bp-equipment">0%</div></div>
+          <div class="budget-row"><div class="budget-label">Software / Data</div><div class="budget-inp-wrap"><span class="curr">€</span><input class="budget-inp" type="number" min="0" max="100000" placeholder="0" oninput="updateBudget()" id="b-software"></div><div class="budget-bar-wrap"><div class="budget-bar-fill" id="bb-software" style="width:0%"></div></div><div class="budget-pct" id="bp-software">0%</div></div>
+          <div class="budget-row"><div class="budget-label">Travel</div><div class="budget-inp-wrap"><span class="curr">€</span><input class="budget-inp" type="number" min="0" max="100000" placeholder="0" oninput="updateBudget()" id="b-travel"></div><div class="budget-bar-wrap"><div class="budget-bar-fill" id="bb-travel" style="width:0%"></div></div><div class="budget-pct" id="bp-travel">0%</div></div>
+          <div class="budget-row"><div class="budget-label">Other Costs</div><div class="budget-inp-wrap"><span class="curr">€</span><input class="budget-inp" type="number" min="0" max="100000" placeholder="0" oninput="updateBudget()" id="b-other"></div><div class="budget-bar-wrap"><div class="budget-bar-fill" id="bb-other" style="width:0%"></div></div><div class="budget-pct" id="bp-other">0%</div></div>
+          <div style="border-top:2px solid var(--border-default);margin-top:8px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-size:13px;font-weight:600;">Total Allocated</div>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="font-size:17px;font-weight:700;font-family:'DM Mono',monospace;" id="budget-total">€0</div>
+              <div id="budget-remaining" style="font-size:12px;font-weight:600;color:var(--warning-700);">€100,000 remaining</div>
+            </div>
+          </div>
+          <div id="budget-error" class="field-error" style="display:none;margin-top:6px;">⚠ Total must equal exactly €100,000</div>
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Confirmation &amp; Declarations</span><span id="terms-status" class="sec-status empty">○ Not Accepted</span></div>
+        <div class="card-body">
+          <div class="check-row" onclick="toggleTerms()"><div class="check-box" id="terms-box"></div><span class="check-label">I confirm all information is accurate and I am authorised to submit on behalf of the company. <span style="color:var(--text-link);cursor:pointer;">Read full terms →</span></span></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="footer-nav">
+      <button class="btn btn-ghost" onclick="goToStep('s3d')">← Back</button>
+      <button class="btn btn-primary btn-lg" onclick="goToReview()">Review &amp; Submit →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN 6: Review — Incomplete
+==================================================== -->
+<div id="s6" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-6" class="org-switcher-wrap"></div>
+    <div style="padding:12px 0;">
+      <div class="sidebar-item"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Organisation Setup</div></div></div>
+      <div class="sidebar-item"><div class="step-dot done" style="margin-top:6px;">✓</div><div><div style="font-size:13px;font-weight:500;">Challenge Application</div></div></div>
+      <div class="sidebar-item active" style="margin-top:6px;"><div class="step-dot current">3</div><div><div style="font-size:13px;font-weight:500;">Review &amp; Submit</div></div></div>
+    </div>
+    <div class="sidebar-progress"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);"><span>Progress</span><span>90%</span></div><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:90%"></div></div></div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">GreenLoop Systems</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+        <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><path d="M0 1h20M0 8h20M0 15h20" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="breadcrumb"><div class="bc-step done"><span class="bc-check">✓</span><span>Organisation</span></div><span class="bc-sep">——</span><div class="bc-step done"><span class="bc-check">✓</span><span>Application</span></div><span class="bc-sep">——</span><div class="bc-step active"><span>Submit</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div class="autosave"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M3.5 6l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg> <span class="autosave-label">Saved</span></div><div style="width:1px;height:20px;background:var(--border-default);"></div><button class="btn btn-ghost btn-sm" onclick="openExitModal()" style="color:var(--text-tertiary);font-size:12px;">✕ Exit</button></div>
+    </div>
+    <div class="content"><div class="content-inner">
+      <div style="margin-bottom:20px;"><h1 style="font-size:20px;font-weight:600;margin:0 0 4px;">Review &amp; Submit</h1><p style="font-size:13px;color:var(--text-body);">All issues are listed below — click any section to go back and fix it.</p></div>
+
+      <!-- Substep overview for review -->
+      <div class="substep-row">
+        <div class="substep-item" onclick="showScreen('s2')" style="cursor:pointer;" title="Go to Challenge"><div class="substep-circle done"></div><div class="substep-label">Challenge</div></div>
+        <div class="substep-line done"></div>
+        <div class="substep-item" onclick="goToStep('s3a')" style="cursor:pointer;" title="Go to Summary"><div class="substep-circle done"></div><div class="substep-label">Summary</div></div>
+        <div class="substep-line done"></div>
+        <div class="substep-item" onclick="goToStep('s3b')" style="cursor:pointer;" title="Go to Technical"><div class="substep-circle pending"></div><div class="substep-label">Technical</div></div>
+        <div class="substep-line"></div>
+        <div class="substep-item" onclick="goToStep('s3c')" style="cursor:pointer;" title="Go to Roadmap"><div class="substep-circle pending"></div><div class="substep-label">Roadmap &amp; Risks</div></div>
+        <div class="substep-line"></div>
+        <div class="substep-item" onclick="goToStep('s3d')" style="cursor:pointer;" title="Go to Commercial"><div class="substep-circle pending"></div><div class="substep-label">Commercial</div></div>
+        <div class="substep-line"></div>
+        <div class="substep-item" onclick="goToStep('s3e')" style="cursor:pointer;" title="Go to IP &amp; Funding"><div class="substep-circle pending"></div><div class="substep-label">IP &amp; Funding</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;">
+        <!-- Left: dynamic errors + progress -->
+        <div>
+          <!-- Dynamic error container — filled by renderReviewErrors() -->
+          <div id="review-errors-container" style="margin-bottom:16px;"></div>
+
+          <!-- Section progress bars -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Section Progress</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;" onclick="goToStep('s3a')"><span style="width:130px;color:var(--text-tertiary);">1–2 Summary</span><div style="flex:1;height:5px;background:var(--grey-100);border-radius:3px;overflow:hidden;"><div id="prog-bar-s3a" style="height:100%;width:100%;background:var(--success-500);border-radius:3px;"></div></div><span style="width:30px;text-align:right;font-weight:600;color:var(--success-500);">100%</span></div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;" onclick="goToStep('s3b')"><span style="width:130px;color:var(--text-tertiary);">3 Technical</span><div style="flex:1;height:5px;background:var(--grey-100);border-radius:3px;overflow:hidden;"><div id="prog-bar-s3b" style="height:100%;width:0%;background:var(--danger-500);border-radius:3px;"></div></div><span id="pct-s3b" style="width:30px;text-align:right;font-weight:600;color:var(--danger-500);">0%</span></div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;" onclick="goToStep('s3c')"><span style="width:130px;color:var(--text-tertiary);">4 Roadmap</span><div style="flex:1;height:5px;background:var(--grey-100);border-radius:3px;overflow:hidden;"><div id="prog-bar-s3c" style="height:100%;width:0%;background:var(--danger-500);border-radius:3px;"></div></div><span id="pct-s3c" style="width:30px;text-align:right;font-weight:600;color:var(--danger-500);">0%</span></div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;" onclick="goToStep('s3d')"><span style="width:130px;color:var(--text-tertiary);">5 Commercial</span><div style="flex:1;height:5px;background:var(--grey-100);border-radius:3px;overflow:hidden;"><div id="prog-bar-s3d" style="height:100%;width:0%;background:var(--danger-500);border-radius:3px;"></div></div><span id="pct-s3d" style="width:30px;text-align:right;font-weight:600;color:var(--danger-500);">0%</span></div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;" onclick="goToStep('s3e')"><span style="width:130px;color:var(--text-tertiary);">7 IP &amp; Funding</span><div style="flex:1;height:5px;background:var(--grey-100);border-radius:3px;overflow:hidden;"><div id="prog-bar-s3e" style="height:100%;width:0%;background:var(--danger-500);border-radius:3px;"></div></div><span id="pct-s3e" style="width:30px;text-align:right;font-weight:600;color:var(--danger-500);">0%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: summary -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Application Summary</span></div>
+          <div class="card-body">
+            <div class="sum-row"><span class="sum-key">Challenge</span><span class="sum-val">GreenTech Innovation</span></div>
+            <div class="sum-row"><span class="sum-key">Organisation</span><span class="sum-val">GreenLoop Systems</span></div>
+            <div class="sum-row"><span class="sum-key">Lead Applicant</span><span class="sum-val">Marta Kowalski</span></div>
+            <div class="sum-row"><span class="sum-key">Project Title</span><span class="sum-val">CircleFlow — Intelligent Reverse Logistics</span></div>
+            <div class="sum-row"><span class="sum-key">TRL</span><span class="sum-val">TRL 5 — Validated</span></div>
+            <div class="sum-row"><span class="sum-key">Deadline</span><span class="sum-val" style="color:var(--warning-700);">Mar 31 · 11 days</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="submit-btn-wrap" class="card" style="margin-top:14px;padding:18px;opacity:.5;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="btn btn-success btn-lg" disabled onclick="showScreen('s8')">Submit Application →</button>
+          <span style="font-size:12px;color:var(--text-tertiary);">Fix all issues above to enable submission</span>
+        </div>
+      </div>
+    </div></div>
+    <div class="footer-nav">
+      <button class="btn btn-ghost" onclick="goToStep(currentProposalScreen || 's3e')">← Back to Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN 8: Submitted
+==================================================== -->
+<div id="s8" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-8" class="org-switcher-wrap"></div>
+    <div style="padding:12px 0;">
+      <div class="sidebar-item"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Organisation Setup</div></div></div>
+      <div class="sidebar-item" style="margin-top:6px;"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Challenge Application</div></div></div>
+      <div class="sidebar-item" style="margin-top:6px;"><div class="step-dot done">✓</div><div><div style="font-size:13px;font-weight:500;">Review &amp; Submit</div></div></div>
+    </div>
+    <div class="sidebar-progress"><div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.4);"><span>Progress</span><span>100%</span></div><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:100%;background:var(--success-500);"></div></div></div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">GreenLoop Systems</div></div></div>
+  </div>
+  <div class="main" style="align-items:center;justify-content:center;">
+    <div style="max-width:580px;text-align:center;padding:48px 24px;">
+      <div style="width:72px;height:72px;border-radius:50%;background:var(--success-50);border:3px solid var(--success-500);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 22px;">✓</div>
+      <h1 style="font-size:26px;font-weight:600;margin:0 0 10px;">Application Submitted!</h1>
+      <p style="font-size:14px;color:var(--text-body);line-height:1.7;margin:0 0 28px;">Your application has been submitted to <strong>GreenTech Innovation Challenge</strong>. You'll receive email updates on evaluation progress.</p>
+      <div class="card" style="text-align:left;margin-bottom:22px;">
+        <div class="card-body">
+          <div class="sum-row"><span class="sum-key">Reference #</span><span class="sum-val" style="font-family:'DM Mono',monospace;color:var(--brand-primary);">GT2026-0839</span></div>
+          <div class="sum-row"><span class="sum-key">Submitted</span><span class="sum-val">Mar 24, 2026</span></div>
+          <div class="sum-row"><span class="sum-key">Challenge</span><span class="sum-val">GreenTech Innovation</span></div>
+          <div class="sum-row"><span class="sum-key">Status</span><span class="sum-val"><span class="badge badge-cyan">Under Review</span></span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="btn btn-primary btn-lg" onclick="showScreen('s9')">View My Dashboard</button>
+        <button class="btn btn-ghost btn-lg" onclick="showScreen('s0')">Browse More Challenges</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  SCREEN 9: Dashboard (logged-in)
+==================================================== -->
+<div id="s9" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="logo-mark">IP</div><div><div class="logo-text">InnovatePlatform</div><div class="logo-sub">Startup Application Portal</div></div></div>
+    <button class="sidebar-close" onclick="closeMobileSidebar()">✕</button>
+    <div id="org-wrap-9" class="org-switcher-wrap"></div>
+    <div style="padding:8px 0;">
+      <div class="sidebar-label">Overview</div>
+      <div class="dash-nav-item active" onclick="showToast('Dashboard')">Dashboard</div>
+      <div class="sidebar-label">Applications</div>
+      <div class="dash-nav-item" onclick="showToast('My Applications')">My Applications <span class="dash-nav-badge">3</span></div>
+      <div class="dash-nav-item" onclick="showToast('Track Status')">Track Status</div>
+      <div class="dash-nav-item" onclick="showToast('Evaluation Scores')">Evaluation Scores</div>
+      <div class="sidebar-label">Discover</div>
+      <div class="dash-nav-item" onclick="showScreen('s0')">Browse Challenges</div>
+      <div class="sidebar-label">Account</div>
+      <div class="dash-nav-item" onclick="showToast('Company Profile')">Company Profile</div>
+      <div class="dash-nav-item" onclick="showToast('Documents')">Documents</div>
+      <div class="dash-nav-item" onclick="showScreen('s0')" style="margin-top:4px;">← Log out</div>
+    </div>
+    <div class="sidebar-footer"><div class="user-avatar">MK</div><div><div style="font-size:12px;font-weight:500;color:#fff;">Marta Kowalski</div><div style="font-size:12px;color:rgba(255,255,255,.4);">GreenLoop Systems</div></div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div><div style="font-size:16px;font-weight:600;">My Dashboard</div><div style="font-size:12px;color:var(--text-tertiary);">GreenLoop Systems · Last updated Mar 24, 2026</div></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-ghost btn-sm" onclick="showScreen('s0')">Browse Challenges</button>
+        <button class="btn btn-primary btn-sm" onclick="showScreen('s2')">+ New Application</button>
+      </div>
+    </div>
+    <div class="content"><div class="content-inner">
+      <div class="grid-4" style="margin-bottom:24px;">
+        <div class="stat-card"><div class="stat-label">Active Applications</div><div class="stat-val">3</div><div class="stat-sub"><div class="stat-dot" style="background:var(--brand-secondary);"></div> All in progress</div></div>
+        <div class="stat-card"><div class="stat-label">Under Evaluation</div><div class="stat-val">1</div><div class="stat-sub"><div class="stat-dot" style="background:var(--warning-700);"></div> Score pending</div></div>
+        <div class="stat-card"><div class="stat-label">Shortlisted</div><div class="stat-val">1</div><div class="stat-sub"><div class="stat-dot" style="background:var(--success-500);"></div> Awaiting interview</div></div>
+        <div class="stat-card"><div class="stat-label">Closest Deadline</div><div class="stat-val" style="font-size:22px;color:var(--warning-700);">11 days</div><div class="stat-sub"><div class="stat-dot" style="background:var(--warning-700);"></div> Smart Mobility</div></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:15px;font-weight:600;">Active Applications</div>
+        <div style="display:flex;gap:5px;"><button class="btn btn-sm" style="background:var(--brand-primary-subtle);color:var(--brand-primary);border:none;height:28px;">All</button><button class="btn btn-ghost btn-sm" style="height:28px;">Under Review</button><button class="btn btn-ghost btn-sm" style="height:28px;">Evaluation</button><button class="btn btn-ghost btn-sm" style="height:28px;">Shortlisted</button></div>
+      </div>
+
+      <!-- App card 1 -->
+      <div class="app-card">
+        <div class="app-card-grid" style="display:grid;grid-template-columns:140px 1fr;min-height:100px;">
+          <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=300&q=70" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <div style="padding:14px 16px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
+              <div><div style="font-size:14px;font-weight:600;">GreenTech Innovation Challenge</div><div style="font-size:12px;color:var(--text-tertiary);">Circular economy · logistics decarbonisation</div></div>
+              <div style="text-align:right;flex-shrink:0;margin-left:10px;"><span class="badge badge-green">Shortlisted</span><div style="font-size:12px;color:var(--text-tertiary);margin-top:3px;font-family:'DM Mono',monospace;">GT2026-0839</div></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="badge badge-green">Sustainability</span><span class="badge badge-grey">Mar 31 · 11 days</span><span class="badge badge-grey">€600,000</span></div>
+          </div>
+        </div>
+        <div style="padding:12px 16px;border-top:1px solid var(--border-default);">
+          <div style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:8px;">Application Progress</div>
+          <div class="tl">
+            <div class="tl-step"><div class="tl-circle done">✓</div><div class="tl-label">Submitted</div></div><div class="tl-line done"></div>
+            <div class="tl-step"><div class="tl-circle done">✓</div><div class="tl-label">Screening</div></div><div class="tl-line done"></div>
+            <div class="tl-step"><div class="tl-circle done">✓</div><div class="tl-label">Shortlisted</div></div><div class="tl-line"></div>
+            <div class="tl-step"><div class="tl-circle active">4</div><div class="tl-label active">Interview</div></div><div class="tl-line"></div>
+            <div class="tl-step"><div class="tl-circle">5</div><div class="tl-label">Decision</div></div><div class="tl-line"></div>
+            <div class="tl-step"><div class="tl-circle">6</div><div class="tl-label">Award</div></div>
+          </div>
+        </div>
+        <div style="padding:12px 16px;border-top:1px solid var(--border-default);">
+          <div style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:8px;">Evaluation Scores</div>
+          <div class="grid-4"><div class="eval-row"><div class="eval-label"><span>Innovation</span><span style="color:var(--brand-primary);font-weight:600;">82</span></div><div class="eval-bg"><div class="eval-fill" style="width:82%"></div></div></div><div class="eval-row"><div class="eval-label"><span>Feasibility</span><span style="color:var(--brand-primary);font-weight:600;">75</span></div><div class="eval-bg"><div class="eval-fill" style="width:75%"></div></div></div><div class="eval-row"><div class="eval-label"><span>Impact</span><span style="color:var(--success-500);font-weight:600;">88</span></div><div class="eval-bg"><div class="eval-fill" style="width:88%;background:var(--success-500)"></div></div></div><div class="eval-row"><div class="eval-label"><span>Scalability</span><span style="color:var(--brand-primary);font-weight:600;">70</span></div><div class="eval-bg"><div class="eval-fill" style="width:70%"></div></div></div></div>
+          <div style="font-size:12px;color:var(--text-tertiary);margin-top:6px;">Overall: <strong>78.75 / 100</strong> · 2 reviewers</div>
+        </div>
+      </div>
+
+      <!-- App card 2 — In Progress -->
+      <div class="app-card">
+        <div class="app-card-grid" style="display:grid;grid-template-columns:140px 1fr;min-height:90px;">
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&q=70" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <div style="padding:14px 16px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
+              <div><div style="font-size:14px;font-weight:600;">Smart Mobility 2026</div><div style="font-size:12px;color:var(--text-tertiary);">EVs · multimodal transit · last-mile</div></div>
+              <div style="text-align:right;flex-shrink:0;margin-left:10px;"><span class="badge badge-yellow">Draft — 65%</span></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="badge badge-blue">Transport</span><span class="badge badge-yellow">Mar 31 · 11 days</span>
+              <button class="btn btn-primary btn-sm" style="height:24px;font-size:12px;margin-left:auto;" onclick="goToStep(currentProposalScreen || 's3b')">Continue →</button>
+            </div>
+          </div>
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid var(--border-default);">
+          <div style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:6px;">Draft Progress</div>
+          <div style="height:5px;background:var(--grey-100);border-radius:3px;overflow:hidden;"><div style="height:100%;width:65%;background:var(--warning-700);border-radius:3px;"></div></div>
+          <div style="font-size:12px;color:var(--text-tertiary);margin-top:5px;">4 Roadmap and 7 Budget missing · deadline in 11 days</div>
+        </div>
+      </div>
+
+      <!-- Upcoming deadlines -->
+      <div class="card" style="margin-top:6px;">
+        <div class="card-header"><span class="card-title">Upcoming Deadlines</span></div>
+        <div class="card-body" style="padding:0;">
+          <div style="padding:11px 16px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;"><div><div style="font-size:13px;font-weight:500;">Smart Mobility 2026</div><div style="font-size:12px;color:var(--text-tertiary);">Application window closes</div></div><span style="font-size:13px;font-weight:600;color:var(--warning-700);">11 days</span></div>
+          <div style="padding:11px 16px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;"><div><div style="font-size:13px;font-weight:500;">GreenTech Innovation</div><div style="font-size:12px;color:var(--text-tertiary);">Final decision expected</div></div><span style="font-size:13px;font-weight:600;color:var(--warning-700);">11 days</span></div>
+          <div style="padding:11px 16px;display:flex;align-items:center;justify-content:space-between;"><div><div style="font-size:13px;font-weight:500;">HealthTech Accelerator 2026</div><div style="font-size:12px;color:var(--text-tertiary);">Application window closes</div></div><span style="font-size:13px;font-weight:600;color:var(--success-500);">26 days</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- Mobile sidebar overlay -->
+<div id="sidebar-overlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ====================================================
+  EXIT CONFIRMATION MODAL
+==================================================== -->
+<div id="exit-modal" class="exit-modal" onclick="if(event.target===this)closeExitModal()">
+  <div class="exit-box">
+    <div class="exit-box-header">
+      <div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:4px;">Exit application?</div>
+      </div>
+    </div>
+    <div class="exit-box-body">
+      Your progress is saved automatically. You can return to this application at any time from your dashboard.
+      <div style="margin-top:12px;background:var(--success-50);border:1px solid #86efac;border-radius:6px;padding:10px 12px;font-size:12px;color:#15803d;display:flex;align-items:center;gap:8px;">
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#22ad5c" stroke-width="1.5"/><path d="M3.5 6l2 2 3-3" stroke="#22ad5c" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Draft saved · GreenTech Innovation Challenge
+      </div>
+    </div>
+    <div class="exit-box-footer">
+      <button class="btn btn-ghost" onclick="closeExitModal()">Keep editing</button>
+      <button class="btn btn-primary" onclick="showScreen('s9');closeExitModal();showToast('✓ Draft saved — find it in My Applications')">Save &amp; exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  HELP PANEL
+==================================================== -->
+<div id="help-panel" class="help-panel">
+  <div class="help-header">
+    <div><div style="font-size:14px;font-weight:600;">Help &amp; Guidance</div><div style="font-size:12px;color:var(--text-tertiary);">Quick explainer videos</div></div>
+    <button class="btn btn-ghost btn-sm" onclick="toggleHelp()">✕</button>
+  </div>
+  <div class="video-thumb" onclick="showToast('▶ Video playing — 45 second guide')">
+    <div class="play-btn">▶</div>
+    <div style="font-size:13px;font-weight:500;">How to Complete Your Application</div>
+    <div style="font-size:12px;opacity:.5;">45 seconds · Step-by-step</div>
+    <div style="position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;padding:2px 6px;border-radius:4px;">0:45</div>
+  </div>
+  <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:7px;">
+    <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Related guides</div>
+    <div class="help-guide-item" onclick="showToast('▶ Playing: Tag selection guide')"><div class="guide-icon">🏷</div><div><div style="font-size:12px;font-weight:500;">Choosing the Right Tags</div><div style="font-size:12px;color:var(--text-tertiary);">30 seconds</div></div></div>
+    <div class="help-guide-item" onclick="showToast('▶ Playing: Writing your technical section')"><div class="guide-icon">✍</div><div><div style="font-size:12px;font-weight:500;">Writing Your Technical Section</div><div style="font-size:12px;color:var(--text-tertiary);">60 seconds</div></div></div>
+    <div class="help-guide-item" onclick="showToast('▶ Playing: Budget allocation guide')"><div class="guide-icon">💶</div><div><div style="font-size:12px;font-weight:500;">Allocating Your Budget</div><div style="font-size:12px;color:var(--text-tertiary);">30 seconds</div></div></div>
+    <div class="help-guide-item" onclick="showToast('▶ Playing: Submission checklist')"><div class="guide-icon">✅</div><div><div style="font-size:12px;font-weight:500;">Submission Checklist</div><div style="font-size:12px;color:var(--text-tertiary);">45 seconds</div></div></div>
+  </div>
+</div>
+
+<!-- ====================================================
+  TUTORIAL MODAL
+==================================================== -->
+<div id="tutorial-overlay" class="tutorial-overlay" onclick="if(event.target===this)closeTutorial()">
+  <div class="tutorial-box">
+    <div class="tutorial-vid">
+      <div style="position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=60') center/cover;opacity:.2;"></div>
+      <div style="position:relative;text-align:center;color:#fff;">
+        <div class="tutorial-big-play" id="tut-play-btn" onclick="toggleTutorialPlay()">▶</div>
+        <div style="font-size:13px;font-weight:500;margin-top:10px;" id="tut-title">How to Complete Your Application</div>
+        <div style="font-size:12px;opacity:.6;margin-top:3px;" id="tut-duration">Step 1 of 4 · 45 seconds</div>
+      </div>
+    </div>
+    <div class="tutorial-body">
+      <div class="tutorial-steps" id="tut-dots"></div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:6px;" id="tut-step-title">Overview</div>
+      <div style="font-size:13px;color:var(--text-body);line-height:1.6;" id="tut-step-desc">Welcome to InnovatePlatform. This guide walks you through the three stages of applying to an innovation challenge: Organisation setup, Proposal, and Review &amp; Submit.</div>
+      <div style="display:flex;justify-content:space-between;margin-top:18px;align-items:center;">
+        <button class="btn btn-ghost btn-sm" id="tut-prev" onclick="tutNav(-1)">← Previous</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeTutorial()">Skip tutorial</button>
+        <button class="btn btn-primary btn-sm" id="tut-next" onclick="tutNav(1)">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  CHATBOT
+==================================================== -->
+<button class="chatbot-fab" id="chat-fab" onclick="toggleChat()" title="Ask a question">💬</button>
+<div class="chatbot-panel" id="chat-panel">
+  <div class="chat-header">
+    <div style="width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">🤖</div>
+    <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Application Assistant</div><div style="font-size:12px;opacity:.7;">Always available · instant answers</div></div>
+    <button onclick="toggleChat()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:16px;line-height:1;">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="chat-msg bot">👋 Hi Marta! I'm here to help with your application. What can I help you with?</div>
+  </div>
+  <div class="chat-suggestions" id="chat-suggestions">
+    <div class="chat-sugg" onclick="chatSend('What is TRL?')">What is TRL?</div>
+    <div class="chat-sugg" onclick="chatSend('How many tags do I need?')">Tag requirements</div>
+    <div class="chat-sugg" onclick="chatSend('How do I allocate my budget?')">Budget help</div>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chat-input" placeholder="Ask a question…" onkeydown="if(event.key==='Enter')chatSend()">
+    <button class="btn btn-primary btn-sm btn-icon" onclick="chatSend()">→</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ── State ──
+let helpOpen = false;
+let chatOpen = false;
+let orgState = { name:'GreenLoop Systems', initials:'GL', color:'#22ad5c', env:'Production' };
+let tutStep = 0;
+let tutPlaying = false;
+let tagExpanded = false;
+
+const ORGS = [
+  { name:'GreenLoop Systems', initials:'GL', color:'#22ad5c', env:'Production', apps:'3 applications' },
+  { name:'NovaSpark GmbH',    initials:'NS', color:'#118acb', env:'Staging',    apps:'1 draft' },
+  { name:'Arctis Biotech',    initials:'AB', color:'#7c3aed', env:'Sandbox',    apps:'Sandbox only' },
+];
+
+// ── Exit modal ──
+function openExitModal() {
+  document.getElementById('exit-modal').classList.add('open');
+}
+function closeExitModal() {
+  document.getElementById('exit-modal').classList.remove('open');
+}
+
+// ── Chatbot position awareness ──
+// Move chatbot above footer when footer is present on screen
+function updateChatbotPosition() {
+  const activeScreen = document.querySelector('.screen.active');
+  const hasFooter = activeScreen && activeScreen.querySelector('.footer-nav');
+  const fab = document.getElementById('chat-fab');
+  const panel = document.getElementById('chat-panel');
+  if (fab) fab.classList.toggle('no-footer', !hasFooter);
+  if (panel) panel.classList.toggle('no-footer', !hasFooter);
+}
+
+// ── Passive step completion tracking ──
+// Steps: s3a=Summary, s3b=Technical, s3c=Roadmap, s3d=Commercial, s3e=IP&Budget
+const STEP_SCREENS = ['s2', 's3a', 's3b', 's3c', 's3d', 's3e'];
+const visitedSteps = new Set();
+
+function checkStepCompletion(screenId) {
+  // Returns 'complete', 'partial', or 'empty'
+  switch(screenId) {
+    case 's3a':
+      // Pre-filled — always complete in prototype
+      return 'complete';
+    case 's3b': {
+      const shortVis = document.getElementById('form-short')?.style.display !== 'none';
+      const ta = document.querySelector('#s3b #form-short textarea');
+      const hasTechContent = shortVis ? (ta && ta.value.trim().length >= 20) : true;
+      const hasEnoughTags = selTags.size >= 5;
+      if (hasTechContent && hasEnoughTags) return 'complete';
+      if (hasTechContent || hasEnoughTags) return 'partial';
+      return 'empty';
+    }
+    case 's3c': {
+      const ta = document.querySelector('#s3c textarea');
+      return ta && ta.value.trim().length > 0 ? 'complete' : 'empty';
+    }
+    case 's3d': {
+      const inputs = document.querySelectorAll('#s3d .input, #s3d .textarea');
+      let filled = 0, required = 0;
+      inputs.forEach(el => {
+        if (el.closest('.field')?.querySelector('.req')) {
+          required++;
+          if (el.value.trim().length > 0) filled++;
+        }
+      });
+      if (required === 0) return 'empty';
+      if (filled === required) return 'complete';
+      if (filled > 0) return 'partial';
+      return 'empty';
+    }
+    case 's3e': {
+      let total = 0;
+      BIDS.forEach(id => { total += parseFloat(document.getElementById('b-'+id)?.value)||0; });
+      const termsOk = document.getElementById('terms-box')?.classList.contains('on');
+      const budgetOk = total === GRANT;
+      if (budgetOk && termsOk) return 'complete';
+      if (budgetOk || termsOk || total > 0) return 'partial';
+      return 'empty';
+    }
+    default: return 'empty';
+  }
+}
+
+function updateSubstepDots(activeScreen) {
+  const items = document.querySelectorAll('#' + activeScreen + ' .substep-item');
+  const lines = document.querySelectorAll('#' + activeScreen + ' .substep-line');
+  
+  items.forEach((item, idx) => {
+    const stepId = STEP_SCREENS[idx];
+    if (!stepId) return;
+    const circle = item.querySelector('.substep-circle');
+    const label = item.querySelector('.substep-label');
+    if (!circle) return;
+
+    const isActive = stepId === activeScreen;
+    const isVisited = visitedSteps.has(stepId) || stepId === 's3a';
+
+    // Challenge dot is always done once we're in the proposal flow
+    if (stepId === 's2') {
+      circle.className = 'substep-circle done';
+      if (label) label.className = 'substep-label done-label';
+      return;
+    }
+
+    if (isActive) {
+      circle.className = 'substep-circle active';
+      if (label) label.className = 'substep-label active';
+    } else if (isVisited) {
+      const status = checkStepCompletion(stepId);
+      if (status === 'complete') {
+        circle.className = 'substep-circle done';
+        if (label) label.className = 'substep-label done-label';
+      } else if (status === 'partial') {
+        circle.className = 'substep-circle partial';
+        if (label) label.className = 'substep-label';
+      } else {
+        circle.className = 'substep-circle visited';
+        if (label) label.className = 'substep-label';
+      }
+    } else {
+      circle.className = 'substep-circle pending';
+      if (label) label.className = 'substep-label';
+    }
+  });
+
+  // Update connecting lines
+  lines.forEach((line, idx) => {
+    const leftStepId = STEP_SCREENS[idx];
+    const rightStepId = STEP_SCREENS[idx + 1];
+    const leftDone = leftStepId === 's2' || (leftStepId && (visitedSteps.has(leftStepId) || leftStepId === 's3a') && checkStepCompletion(leftStepId) === 'complete');
+    const rightIsActive = rightStepId === activeScreen;
+    line.className = leftDone 
+      ? 'substep-line done' 
+      : rightIsActive 
+        ? 'substep-line active-line' 
+        : 'substep-line';
+  });
+}
+
+// ── Free navigation between proposal steps ──
+const STEP_CONTEXT = {
+  's3a': { title: '1–2 — Summary', sub: 'Abstract · relevance to challenge · TRL', color: 'var(--success-500)' },
+  's3b': { title: '3 — Technical Solution', sub: 'Technologies · novelty · performance claims', color: 'var(--brand-primary)' },
+  's3c': { title: '4 — Development Roadmap & Risks', sub: 'Milestones · risks · execution feasibility', color: 'var(--brand-primary)' },
+  's3d': { title: '5 — Commercial Analysis', sub: 'Market · users · adoption pathway', color: 'var(--brand-primary)' },
+  's3e': { title: '6–7 — IP & Funding', sub: 'Intellectual property · grant funding allocation', color: 'var(--brand-primary)' },
+};
+
+function goToStep(targetScreen) {
+  visitedSteps.add(currentProposalScreen || 's3a');
+  currentProposalScreen = targetScreen;
+  showScreen(targetScreen);
+  updateSubstepDots(targetScreen);
+  updateStepContextBanner(targetScreen);
+}
+
+function updateStepContextBanner(screenId) {
+  const ctx = STEP_CONTEXT[screenId];
+  if (!ctx) return;
+  // Update all context banners across screens
+  document.querySelectorAll('.step-context-banner').forEach(el => {
+    el.querySelector('.scb-title').textContent = ctx.title;
+    el.querySelector('.scb-sub').textContent = ctx.sub;
+    el.style.borderLeftColor = ctx.color;
+  });
+}
+
+let currentProposalScreen = 's3a';
+
+function goToReview() {
+  visitedSteps.add(currentProposalScreen);
+  showScreen('s6');
+  renderReviewErrors();
+}
+
+// ── Full review validation — runs at Review screen ──
+function renderReviewErrors() {
+  const container = document.getElementById('review-errors-container');
+  if (!container) return;
+
+  const allErrors = [];
+
+  // 1–2 Summary (always complete in prototype, skip)
+
+  // 3 Technical
+  const shortVis = document.getElementById('form-short')?.style.display !== 'none';
+  const techTa = document.querySelector('#s3b #form-short textarea');
+  if (shortVis && (!techTa || techTa.value.trim().length < 20)) {
+    allErrors.push({ step: '3 Technical Solution', stepId: 's3b', idx: 2, field: 'Technical Detail & Innovation', msg: 'Required field is empty — describe your technology and what makes it novel.' });
+  }
+  if (selTags.size < 5) {
+    allErrors.push({ step: '3 Technical Solution', stepId: 's3b', idx: 2, field: 'Technology Tags', msg: `Only ${selTags.size} tag${selTags.size===1?'':'s'} selected — minimum 5 required.` });
+  }
+
+  // 4 Roadmap
+  const roadmapTa = document.querySelector('#s3c .textarea');
+  if (!roadmapTa || roadmapTa.value.trim().length === 0) {
+    allErrors.push({ step: '4 Development Roadmap', stepId: 's3c', idx: 3, field: 'Short-term Milestones (≈6 months)', msg: 'Required field is empty — describe your milestones for the next 6 months.' });
+  }
+
+  // 5 Commercial
+  document.querySelectorAll('#s3d .input, #s3d .textarea').forEach(el => {
+    const field = el.closest('.field');
+    const labelEl = field?.querySelector('.field-label');
+    if (field?.querySelector('.req') && el.value.trim().length === 0) {
+      const fieldName = labelEl?.textContent.replace('*','').trim() || 'Required field';
+      allErrors.push({ step: '5 Commercial Analysis', stepId: 's3d', idx: 4, field: fieldName, msg: `"${fieldName}" is empty — this field is required.` });
+    }
+  });
+
+  // 7 Budget
+  let budgetTotal = 0;
+  BIDS.forEach(id => { budgetTotal += parseFloat(document.getElementById('b-'+id)?.value)||0; });
+  if (budgetTotal !== GRANT) {
+    const diff = GRANT - budgetTotal;
+    allErrors.push({ step: '7 Grant Funding', stepId: 's3e', idx: 5, field: 'Budget Allocation', msg: diff > 0 ? `€${diff.toLocaleString()} still unallocated — total must equal exactly €100,000.` : `€${Math.abs(diff).toLocaleString()} over budget — reduce allocations to reach €100,000.` });
+  }
+  if (!document.getElementById('terms-box')?.classList.contains('on')) {
+    allErrors.push({ step: '7 Grant Funding', stepId: 's3e', idx: 5, field: 'Terms & Declarations', msg: 'You must accept the Terms & Declarations before submitting.' });
+  }
+
+  // Update substep dots on review screen with error/done states
+  updateReviewSubstepDots(allErrors);
+
+  // Render error list
+  if (allErrors.length === 0) {
+    container.innerHTML = `<div class="alert alert-success"><span class="alert-icon">✓</span><div><strong>All sections complete.</strong> Your application is ready to submit.</div></div>`;
+    document.getElementById('submit-btn-wrap').style.opacity = '1';
+    document.getElementById('submit-btn-wrap').querySelector('button').disabled = false;
+  } else {
+    // Group by step
+    const byStep = {};
+    allErrors.forEach(e => {
+      if (!byStep[e.step]) byStep[e.step] = { stepId: e.stepId, idx: e.idx, fields: [] };
+      byStep[e.step].fields.push(e);
+    });
+    let html = `<div class="alert alert-warning" style="margin-bottom:14px;"><span class="alert-icon">⚠</span><div><strong>${allErrors.length} issue${allErrors.length===1?'':'s'} need attention before you can submit.</strong><br><span style="font-size:12px;">Click any section below to go back and fix it.</span></div></div>`;
+    Object.entries(byStep).forEach(([stepName, data]) => {
+      html += `<div class="review-error-group">
+        <div class="review-error-group-header" onclick="goToStep('${data.stepId}')">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="review-err-dot">!</div>
+            <span style="font-size:13px;font-weight:600;">${stepName}</span>
+          </div>
+          <span style="font-size:12px;color:var(--brand-primary);font-weight:500;">Fix → </span>
+        </div>`;
+      data.fields.forEach(f => {
+        html += `<div class="review-error-field">
+          <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:2px;">${f.field}</div>
+          <div style="font-size:12px;color:var(--danger-700);">${f.msg}</div>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    container.innerHTML = html;
+    document.getElementById('submit-btn-wrap').style.opacity = '0.5';
+    document.getElementById('submit-btn-wrap').querySelector('button').disabled = true;
+  }
+
+  // Update section-progress bars
+  updateReviewProgressBars(allErrors);
+}
+
+function updateReviewSubstepDots(allErrors) {
+  const errorStepIds = new Set(allErrors.map(e => e.stepId));
+  const stepScreensForReview = [
+    { id: 's2',  label: 'Challenge' },
+    { id: 's3a', label: 'Summary' },
+    { id: 's3b', label: 'Technical' },
+    { id: 's3c', label: 'Roadmap & Risks' },
+    { id: 's3d', label: 'Commercial' },
+    { id: 's3e', label: 'IP & Funding' }
+  ];
+  // Update the substep row on the review screen (s6)
+  const items = document.querySelectorAll('#s6 .substep-item');
+  items.forEach((item, idx) => {
+    const step = stepScreensForReview[idx];
+    if (!step) return;
+    const circle = item.querySelector('.substep-circle');
+    if (!circle) return;
+    if (step.id === 's2') {
+      circle.className = 'substep-circle done';
+    } else if (errorStepIds.has(step.id)) {
+      circle.className = 'substep-circle error';
+    } else {
+      circle.className = 'substep-circle done';
+    }
+  });
+}
+
+function updateReviewProgressBars(allErrors) {
+  const errorStepIds = new Set(allErrors.map(e => e.stepId));
+  const barMap = {
+    's3a': { id: 'prog-bar-s3a', pct: 100 },
+    's3b': { id: 'prog-bar-s3b', pct: errorStepIds.has('s3b') ? 50 : 100 },
+    's3c': { id: 'prog-bar-s3c', pct: errorStepIds.has('s3c') ? 0 : 100 },
+    's3d': { id: 'prog-bar-s3d', pct: errorStepIds.has('s3d') ? 0 : 100 },
+    's3e': { id: 'prog-bar-s3e', pct: errorStepIds.has('s3e') ? 0 : 100 },
+  };
+  Object.values(barMap).forEach(({ id, pct }) => {
+    const bar = document.getElementById(id);
+    if (bar) {
+      bar.style.width = pct + '%';
+      bar.style.background = pct === 100 ? 'var(--success-500)' : pct > 0 ? 'var(--warning-700)' : 'var(--danger-500)';
+    }
+  });
+}
+
+// ── Wrap showScreen to update chatbot position ──
+const _origShowScreen = showScreen;
+// Already defined below — patch after definition
+
+// ── Exit modal ──
+function buildOrgSwitcher(wrapId) {
+  const wrap = document.getElementById(wrapId);
+  if (!wrap) return;
+  wrap.innerHTML = `
+    <div class="org-switcher" onclick="toggleOrgDropdown(event,'dd-${wrapId}')">
+      <div class="org-avatar" id="oa-${wrapId}" style="background:${orgState.color};">${orgState.initials}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="org-name" id="on-${wrapId}">${orgState.name}</div>
+        <div class="org-hint" style="display:flex;align-items:center;gap:4px;">
+          <span class="org-env-badge env-${orgState.env.toLowerCase()}">${orgState.env}</span>
+          <span>· switch ↓</span>
+        </div>
+      </div>
+      <svg width="10" height="6" viewBox="0 0 10 6" fill="none" style="flex-shrink:0;opacity:.4;"><path d="M1 1l4 4 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="org-dropdown" id="dd-${wrapId}">
+      ${ORGS.map(o => `
+        <div class="org-dropdown-item ${o.name===orgState.name?'active-org':''}" onclick="switchOrg('${o.name}','${wrapId}',event)">
+          <div class="org-avatar" style="background:${o.color};width:26px;height:26px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;">${o.initials}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="org-dropdown-name">${o.name}</div>
+            <div class="org-dropdown-meta" style="display:flex;align-items:center;gap:5px;"><span class="org-env-badge env-${o.env.toLowerCase()}">${o.env}</span><span>${o.apps}</span></div>
+          </div>
+          ${o.name===orgState.name?'<span class="org-check">✓</span>':''}
+        </div>`).join('')}
+      <div class="org-divider"></div>
+      <div class="org-action" onclick="showToast('+ Create workspace coming soon');closeAllDropdowns()">+ Create new workspace</div>
+    </div>`;
+}
+
+const ORG_WRAPS = ['org-wrap-1','org-wrap-2','org-wrap-3a','org-wrap-3b','org-wrap-3c','org-wrap-3d','org-wrap-3e','org-wrap-6','org-wrap-8','org-wrap-9'];
+function buildAllOrgs() { ORG_WRAPS.forEach(buildOrgSwitcher); }
+
+function toggleOrgDropdown(e, ddId) {
+  e.stopPropagation();
+  const dd = document.getElementById(ddId);
+  if (!dd) return;
+  const wasOpen = dd.classList.contains('open');
+  closeAllDropdowns();
+  if (!wasOpen) dd.classList.add('open');
+}
+
+function closeAllDropdowns() {
+  document.querySelectorAll('.org-dropdown').forEach(d => d.classList.remove('open'));
+}
+
+document.addEventListener('click', closeAllDropdowns);
+
+function switchOrg(name, wrapId, e) {
+  e.stopPropagation();
+  const o = ORGS.find(x => x.name === name);
+  if (!o) return;
+  orgState = o;
+  buildAllOrgs();
+  closeAllDropdowns();
+  showToast(`✓ Switched to ${o.name} · ${o.env} environment`);
+}
+
+// ── Screen nav ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  window.scrollTo(0,0);
+  setTimeout(updateChatbotPosition, 50);
+  closeMobileSidebar();
+}
+
+// ── Help panel ──
+function toggleHelp() {
+  helpOpen = !helpOpen;
+  document.getElementById('help-panel').classList.toggle('open', helpOpen);
+}
+
+// ── Toast ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ── File upload ──
+function simulateUpload() {
+  document.getElementById('upload-empty').style.display = 'none';
+  document.getElementById('upload-done').style.display = 'flex';
+  showToast('✓ File uploaded successfully');
+}
+function removeFile() {
+  document.getElementById('upload-empty').style.display = 'block';
+  document.getElementById('upload-done').style.display = 'none';
+  showToast('File removed');
+}
+function downloadFile() { showToast('↓ Downloading TechProposal_GreenLoop_2026.pdf'); }
+
+// ── RTE ──
+function rteExec(cmd, val) {
+  const rte = document.getElementById('rte1');
+  if (rte) { rte.focus(); document.execCommand(cmd, false, val || null); }
+}
+function rteInsertLink() {
+  const url = prompt('Enter URL:');
+  if (url) rteExec('createLink', url);
+}
+
+// ── Short form char count ──
+function updateShortCharCount(ta) {
+  const el = document.getElementById('short-char-count');
+  if (!el) return;
+  const len = ta.value.length;
+  const max = 1500;
+  el.textContent = `${len.toLocaleString()} / ${max.toLocaleString()} characters`;
+  el.style.color = len > max ? 'var(--danger-500)' : len > 1200 ? 'var(--warning-700)' : 'var(--text-tertiary)';
+}
+
+// ── Word count ──
+function updateWordCount() {
+  const rte = document.getElementById('rte1');
+  if (!rte) return;
+  const words = (rte.innerText||'').trim().split(/\s+/).filter(w=>w.length>0).length;
+  const pct = Math.min(words/2000*100,100);
+  document.getElementById('wc1').textContent = `${words.toLocaleString()} / 2,000 words`;
+  const bar = document.getElementById('wc-bar1');
+  bar.style.width = pct+'%';
+  bar.style.background = words>1800?'var(--danger-500)':words>1500?'var(--warning-700)':'var(--brand-secondary)';
+}
+
+// ── Short/Long form toggle ──
+function switchForm(mode) {
+  document.getElementById('form-short').style.display = mode==='short'?'block':'none';
+  document.getElementById('form-long').style.display = mode==='long'?'block':'none';
+  const sb = document.getElementById('form-short-btn'), lb = document.getElementById('form-long-btn');
+  if (sb && lb) {
+    sb.style.background = mode==='short'?'var(--brand-primary)':'transparent';
+    sb.style.color = mode==='short'?'#fff':'var(--text-tertiary)';
+    lb.style.background = mode==='long'?'var(--brand-primary)':'transparent';
+    lb.style.color = mode==='long'?'#fff':'var(--text-tertiary)';
+  }
+  if (mode==='long') showToast('Long form enabled — full RTE active');
+}
+
+// ── Terms ──
+function toggleTerms() {
+  const box = document.getElementById('terms-box');
+  box.classList.toggle('on');
+  const st = document.getElementById('terms-status');
+  if (st) {
+    if (box.classList.contains('on')) { st.textContent='✓ Accepted'; st.className='sec-status complete'; }
+    else { st.textContent='○ Not Accepted'; st.className='sec-status empty'; }
+  }
+}
+
+// ── Budget ──
+const GRANT = 100000;
+const BIDS = ['salaries','equipment','software','travel','other'];
+function updateBudget() {
+  let total = 0;
+  BIDS.forEach(id => { total += parseFloat(document.getElementById('b-'+id)?.value)||0; });
+  BIDS.forEach(id => {
+    const val = parseFloat(document.getElementById('b-'+id)?.value)||0;
+    const pct = Math.round(val/GRANT*100);
+    const bar = document.getElementById('bb-'+id);
+    const pctEl = document.getElementById('bp-'+id);
+    if (bar) { bar.style.width = Math.min(pct,100)+'%'; bar.style.background = total>GRANT?'var(--danger-500)':'var(--brand-secondary)'; }
+    if (pctEl) pctEl.textContent = pct+'%';
+  });
+  const totalEl = document.getElementById('budget-total');
+  const remEl = document.getElementById('budget-remaining');
+  const errEl = document.getElementById('budget-error');
+  const stEl = document.getElementById('budget-status');
+  if (totalEl) totalEl.textContent = '€'+total.toLocaleString();
+  const rem = GRANT - total;
+  if (total === GRANT) {
+    if (remEl) { remEl.textContent='✓ Fully allocated'; remEl.style.color='var(--success-500)'; }
+    if (errEl) errEl.style.display='none';
+    if (stEl) { stEl.textContent='✓ Complete'; stEl.className='sec-status complete'; }
+  } else if (total > GRANT) {
+    if (remEl) { remEl.textContent='€'+(total-GRANT).toLocaleString()+' over budget'; remEl.style.color='var(--danger-500)'; }
+    if (errEl) errEl.style.display='flex';
+    if (stEl) { stEl.textContent='⚠ Over budget'; stEl.className='sec-status partial'; }
+  } else {
+    if (remEl) { remEl.textContent='€'+rem.toLocaleString()+' remaining'; remEl.style.color='var(--warning-700)'; }
+    if (errEl) errEl.style.display='none';
+    if (stEl) { stEl.textContent= total===0?'○ Not Started':'⚠ Incomplete'; stEl.className= total===0?'sec-status empty':'sec-status partial'; }
+  }
+}
+
+// ── Tags ──
+const ALL_TAGS = [
+  'AI / Machine Learning','Clean Energy','Circular Economy','Climate Tech','Data Analytics',
+  'Deep Tech','Digital Health','Drone Technology','EdTech','Electric Vehicles',
+  'Environmental Monitoring','FinTech','Geospatial','Green Hydrogen','Hardware',
+  'IoT / Sensors','Life Sciences','Logistics & Supply Chain','Maritime Tech','Material Science',
+  'Mobility','NLP','Net Zero','Open Source','Precision Agriculture',
+  'Proptech','Quantum Computing','Recycling & Waste','Renewable Energy','Robotics',
+  'SaaS Platform','Safety & Security','Satellite Tech','Smart Cities','Smart Grid',
+  'Social Impact','Space Tech','Sustainability','Supply Chain','TRL 4+',
+  'Transport Infrastructure','Urban Mobility','Water Tech','Wearables','Web3',
+  'B2B Enterprise','B2G','Dual Use','Defence','Cybersecurity'
+];
+let selTags = new Set(['Circular Economy','Logistics & Supply Chain','AI / Machine Learning']);
+
+function renderTags() {
+  const grid = document.getElementById('tag-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  ALL_TAGS.forEach(tag => {
+    const el = document.createElement('span');
+    el.className = 'tag-chip' + (selTags.has(tag)?' selected':'');
+    el.textContent = tag;
+    el.onclick = () => toggleTag(tag, el);
+    grid.appendChild(el);
+  });
+  updateTagUI();
+}
+function toggleTag(tag, el) {
+  if (selTags.has(tag)) { selTags.delete(tag); el.classList.remove('selected'); }
+  else if (selTags.size < 10) { selTags.add(tag); el.classList.add('selected'); }
+  else { showToast('⚠ Maximum 10 tags allowed'); return; }
+  updateTagUI();
+}
+function updateTagUI() {
+  const n = selTags.size;
+  const c = document.getElementById('tag-count');
+  const a = document.getElementById('tag-alert');
+  const nm = document.getElementById('tag-num');
+  if (nm) nm.textContent = n;
+  if (c) {
+    if (n<5) { c.className='badge badge-yellow'; c.textContent=`${n} selected — select 5–10`; }
+    else if (n<=10) { c.className='badge badge-green'; c.textContent=`${n} selected ✓`; }
+    else { c.className='badge badge-red'; c.textContent=`${n} — too many!`; }
+  }
+  if (a) a.style.display = (n>=5&&n<=10)?'none':'flex';
+}
+function toggleTags() {
+  tagExpanded = !tagExpanded;
+  const sec = document.getElementById('tag-section');
+  const btn = document.getElementById('tag-toggle-btn');
+  if (sec) sec.classList.toggle('collapsed', !tagExpanded);
+  if (btn) btn.textContent = tagExpanded ? 'Show less ↑' : 'Show all ↓';
+}
+
+// ── Chatbot ──
+const BOT_REPLIES = {
+  'what is trl': 'TRL stands for Technology Readiness Level. It\'s a scale from 1–9 measuring how mature a technology is. TRL 1 = basic principles observed. TRL 9 = proven in operational environment. Most challenges require TRL 3–7.',
+  'tag': 'You need to select between 5 and 10 technology tags. Tags help evaluators categorise your solution. Start by selecting tags that best describe your core technology and target sector.',
+  'budget': 'In 7, you need to allocate exactly €100,000 across 5 categories: Salaries, Equipment/Materials, Software/Data, Travel, and Other Costs. The tool shows a live total — you need to reach exactly €100,000.',
+  'abstract': 'Your abstract (1) should be a single paragraph of max 150 words — think of it as an elevator pitch. Cover what problem you solve, how you solve it, and why it matters.',
+  'trl': 'TRL stands for Technology Readiness Level — a scale from 1–9. TRL 5 means your technology is validated in a relevant environment. Most applicants are at TRL 3–6.',
+  'deadline': 'The GreenTech Innovation Challenge closes on March 31, 2026 — 11 days from today. Make sure all required sections are complete before submitting.',
+  'default': 'Good question! For detailed guidance, try the Help panel (? button in the topbar) or the built-in tutorials. I can answer questions about TRL levels, tags, budget allocation, or any section of the application.'
+};
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chat-panel').classList.toggle('open', chatOpen);
+}
+function chatSend(msg) {
+  const inp = document.getElementById('chat-input');
+  const text = msg || inp.value.trim();
+  if (!text) return;
+  if (inp) inp.value = '';
+  addChatMsg(text, 'user');
+  document.getElementById('chat-suggestions').style.display = 'none';
+  setTimeout(() => {
+    const lower = text.toLowerCase();
+    let reply = BOT_REPLIES['default'];
+    for (const [k,v] of Object.entries(BOT_REPLIES)) {
+      if (lower.includes(k)) { reply = v; break; }
+    }
+    addChatMsg(reply, 'bot');
+  }, 600);
+}
+function addChatMsg(text, role) {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg '+role;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ── Tutorial ──
+const TUTORIALS = {
+  registration: [
+    { title:'Welcome to InnovatePlatform', desc:'This guide covers the 3 stages of applying: Organisation Setup, Challenge Application, and Review & Submit. Each takes about 10–15 minutes.', dur:'Step 1 of 4 · 45 sec' },
+    { title:'Organisation Setup', desc:'First, create your account and fill in your company details: name, website, country, team size, and legal registration number. This is saved once and reused across all applications.', dur:'Step 2 of 4 · 45 sec' },
+    { title:'Multi-tenant Workspaces', desc:'You can manage multiple organisations from one account. Use the workspace switcher (top-left) to switch between environments — Production, Staging, or Sandbox.', dur:'Step 3 of 4 · 45 sec' },
+    { title:'Ready to Apply', desc:'Once your organisation is set up, click "Continue to Application" to choose a challenge and start your proposal. Your progress is auto-saved at every step.', dur:'Step 4 of 4 · 45 sec' },
+  ],
+  proposal: [
+    { title:'The Proposal is Split into 6 Steps', desc:'Your proposal is broken into: 1–2 Summary, 3 Technical, 4 Roadmap, 5 Commercial, and 6–7 IP & Budget. You can skip non-required sections and return later.', dur:'Step 1 of 4 · 60 sec' },
+    { title:'Quad Chart Preview', desc:'At the top of the summary step, a live quad chart shows how evaluators will see your application. It updates as you fill in fields — use it as a quality check.', dur:'Step 2 of 4 · 60 sec' },
+    { title:'Short vs Long Form', desc:'In 3 Technical, you can switch between Short form (plain textarea for quick drafts) and Long form (rich text editor with headings, lists, links, undo/redo).', dur:'Step 3 of 4 · 60 sec' },
+    { title:'Technology Tags', desc:'Select 5–10 technology tags that best describe your solution. The tag cloud is collapsible — use "Show all" to see all 50 options. Tags are required before submission.', dur:'Step 4 of 4 · 60 sec' },
+  ],
+  technical: [
+    { title:'3 is the Core Evaluation Section', desc:'This section carries the most weight with reviewers. Be specific: describe the technology, what makes it novel, performance claims vs alternatives, and your development state.', dur:'Step 1 of 3 · 45 sec' },
+    { title:'Aim for ~2 Pages Equivalent', desc:'Use the Long form RTE for full depth. Use headings (H1/H2) to structure your response. Aim for 500–800 words covering: What it is, How it works, Why it\'s better.', dur:'Step 2 of 3 · 45 sec' },
+    { title:'Word Count Guidance', desc:'The word counter at the bottom of the editor shows your progress against a 2,000 word soft limit. The bar turns amber at 1,500 words and red at 1,800 — aim for focused, impactful writing.', dur:'Step 3 of 3 · 45 sec' },
+  ]
+};
+let currentTutorial = [];
+function openTutorial(type) {
+  currentTutorial = TUTORIALS[type] || TUTORIALS.registration;
+  tutStep = 0;
+  renderTutStep();
+  document.getElementById('tutorial-overlay').classList.add('open');
+}
+function closeTutorial() {
+  document.getElementById('tutorial-overlay').classList.remove('open');
+}
+function renderTutStep() {
+  const step = currentTutorial[tutStep];
+  document.getElementById('tut-title').textContent = step.title;
+  document.getElementById('tut-step-title').textContent = step.title;
+  document.getElementById('tut-step-desc').textContent = step.desc;
+  document.getElementById('tut-duration').textContent = step.dur;
+  const dots = document.getElementById('tut-dots');
+  dots.innerHTML = currentTutorial.map((_,i) => `<div class="tutorial-step-dot${i===tutStep?' active':''}" onclick="tutJump(${i})"></div>`).join('');
+  document.getElementById('tut-prev').style.opacity = tutStep===0?'0.3':'1';
+  document.getElementById('tut-next').textContent = tutStep===currentTutorial.length-1?'Done →':'Next →';
+}
+function tutNav(dir) {
+  tutStep = Math.max(0, Math.min(tutStep+dir, currentTutorial.length-1));
+  if (dir>0 && tutStep===currentTutorial.length-1+1) { closeTutorial(); return; }
+  if (dir>0 && tutStep===currentTutorial.length-1 && document.getElementById('tut-next').textContent==='Done →') { closeTutorial(); return; }
+  renderTutStep();
+}
+function tutJump(i) { tutStep=i; renderTutStep(); }
+function toggleTutorialPlay() {
+  tutPlaying = !tutPlaying;
+  document.getElementById('tut-play-btn').textContent = tutPlaying?'⏸':'▶';
+  if (tutPlaying) showToast('▶ Tutorial video playing…');
+}
+
+// ── Mobile sidebar ──
+function openMobileSidebar() {
+  document.querySelectorAll('.sidebar').forEach(s => {
+    const screen = s.closest('.screen');
+    if (screen && screen.classList.contains('active')) {
+      s.classList.add('open');
+    }
+  });
+  document.getElementById('sidebar-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileSidebar() {
+  document.querySelectorAll('.sidebar').forEach(s => s.classList.remove('open'));
+  document.getElementById('sidebar-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+// Close sidebar when navigating
+const _origShowScreen2 = showScreen;
+
+// ── Init ──
+buildAllOrgs();
+renderTags();
+updateChatbotPosition();
+// Pre-mark s3a as visited (pre-filled step)
+visitedSteps.add('s3a');
+</script>
+</body>
+</html>
